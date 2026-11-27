@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+# Public, build-time settings for the frontend. It holds no secrets.
+!frontend/.env.production
 
 # Backend
 backend/target/

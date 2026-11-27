@@ -558,7 +558,7 @@ Decisions made while building:
 | After deletion | A "Your account is deleted" page at `/goodbye`, shown only straight after deleting |
 | Where the download lives | Moved from Insights to the Account page, as planned; Insights links to it |
 | Log out on phones | The avatar in the top bar now opens the Account page, which has "Log out", instead of a sheet |
-| Contact address | Comes from `VITE_CONTACT_EMAIL` when the frontend is built. Without it the legal pages say there is none, rather than showing an invented one |
+| Contact address | Comes from `VITE_CONTACT_EMAIL` when the frontend is built. Without it the legal pages say there is none, rather than showing an invented one. Set on 2026-11-27 to the team's project address, in `frontend/.env.production`, which is committed because it holds only public settings; development and test runs do not read it |
 | Statements in the Privacy page that depend on Phase 9 | "A deleted circle is erased 30 days later" and "backups hold erased data for up to 30 days" describe the purge job and backup script that Phase 9 builds. Phase 9 must make them true before the public launch, or change the text |
 
 ## Phase 9: Hardening and deployment
@@ -577,7 +577,7 @@ Decisions made while building:
   7. Deploy, then smoke-test on the public URL: register with a real email address, verify, create a circle, add an expense, settle up.
   8. Schedule the nightly database backup and test one restore.
   9. Finish the README and the deployment guide.
-  10. From Phase 8: measure Lighthouse again on the public deployment (locally: 93 mobile, 100 desktop for performance). Set `VITE_CONTACT_EMAIL`. Check every statement on the Privacy page against the deployed system, in particular the 30-day purge of deleted circles and a backup retention of at most 30 days. Have the Privacy and Terms texts reviewed.
+  10. From Phase 8: measure Lighthouse again on the public deployment (locally: 93 mobile, 100 desktop for performance). The contact address is set (`frontend/.env.production`, 2026-11-27). Check every statement on the Privacy page against the deployed system, in particular the 30-day purge of deleted circles and a backup retention of at most 30 days. Have the Privacy and Terms texts reviewed.
 - **Expected output:** Barabar running at a public HTTPS URL, with documentation that lets someone else redeploy it.
 - **Acceptance criteria:** all test suites pass in CI; no serious axe violations; no endpoint returns another user's data in the authorisation matrix; circle pages respond within 500 ms on the seeded data set; the public site is reachable only over HTTPS with a valid certificate; verification and reset emails arrive at a real inbox; MySQL is not reachable from the internet; the development seed data and API documentation pages are absent in production; a backup has been restored successfully; a fresh server can be deployed by following the guide alone.
 - **Testing:** the complete regression run; security header checks; load smoke test; a manual test pass on a phone, a tablet and a desktop browser.

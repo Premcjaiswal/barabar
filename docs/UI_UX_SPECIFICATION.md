@@ -159,7 +159,7 @@ Every page lists its content and its loading, empty and error states.
 - **Already a member:** "You're already in this circle" with a link to it.
 
 ### 4.12 Legal and system pages
-- Privacy and Terms: readable text pages with a numbered table of contents (beside the text on desktop, above it otherwise) and a "last updated" date. They state what the application actually does; when behaviour changes, the text changes in the same piece of work. The contact address comes from `VITE_CONTACT_EMAIL` at build time; without it the pages say that this copy has no contact address.
+- Privacy and Terms: readable text pages with a numbered table of contents (beside the text on desktop, above it otherwise) and a "last updated" date. They state what the application actually does; when behaviour changes, the text changes in the same piece of work. The contact address comes from `VITE_CONTACT_EMAIL` at build time (set in `frontend/.env.production`); without it the pages say that this copy has no contact address.
 - A member whose account was deleted is shown as "Deleted user" with "Account deleted" beneath, and is offered neither an invite link nor the admin role.
 - Not found (404), generic error boundary ("Something went wrong" with Reload), and an offline banner when requests fail for network reasons.
 
