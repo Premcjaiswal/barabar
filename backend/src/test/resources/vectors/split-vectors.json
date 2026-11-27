@@ -1,0 +1,155 @@
+{
+  "about": "Shared test vectors for the split engine. The Java engine (backend) and its TypeScript mirror (frontend) must both produce exactly these results. Amounts are paise. 'value' is null for EQUAL, paise for EXACT, basis points for PERCENT (10000 = 100%), and hundredths of a share for SHARES (150 = 1.5 shares). 'expected' lists only non-zero shares; members with a zero share are dropped.",
+  "valid": [
+    {
+      "name": "equal: divides evenly",
+      "amountMinor": 480000, "splitType": "EQUAL",
+      "participants": [{"memberId": 1, "value": null}, {"memberId": 2, "value": null}, {"memberId": 3, "value": null}, {"memberId": 4, "value": null}],
+      "expected": [{"memberId": 1, "shareMinor": 120000}, {"memberId": 2, "shareMinor": 120000}, {"memberId": 3, "shareMinor": 120000}, {"memberId": 4, "shareMinor": 120000}]
+    },
+    {
+      "name": "equal: 100.00 among three, the extra paisa goes to the lowest member id",
+      "amountMinor": 10000, "splitType": "EQUAL",
+      "participants": [{"memberId": 4, "value": null}, {"memberId": 7, "value": null}, {"memberId": 9, "value": null}],
+      "expected": [{"memberId": 4, "shareMinor": 3334}, {"memberId": 7, "shareMinor": 3333}, {"memberId": 9, "shareMinor": 3333}]
+    },
+    {
+      "name": "equal: the result does not depend on the order participants are listed",
+      "amountMinor": 10000, "splitType": "EQUAL",
+      "participants": [{"memberId": 9, "value": null}, {"memberId": 4, "value": null}, {"memberId": 7, "value": null}],
+      "expected": [{"memberId": 4, "shareMinor": 3334}, {"memberId": 7, "shareMinor": 3333}, {"memberId": 9, "shareMinor": 3333}]
+    },
+    {
+      "name": "equal: two leftover paise go to the two lowest ids",
+      "amountMinor": 10001, "splitType": "EQUAL",
+      "participants": [{"memberId": 1, "value": null}, {"memberId": 2, "value": null}, {"memberId": 3, "value": null}],
+      "expected": [{"memberId": 1, "shareMinor": 3334}, {"memberId": 2, "shareMinor": 3334}, {"memberId": 3, "shareMinor": 3333}]
+    },
+    {
+      "name": "equal: one participant takes it all",
+      "amountMinor": 12345, "splitType": "EQUAL",
+      "participants": [{"memberId": 5, "value": null}],
+      "expected": [{"memberId": 5, "shareMinor": 12345}]
+    },
+    {
+      "name": "equal: one paisa among three leaves two people with nothing, and they are dropped",
+      "amountMinor": 1, "splitType": "EQUAL",
+      "participants": [{"memberId": 1, "value": null}, {"memberId": 2, "value": null}, {"memberId": 3, "value": null}],
+      "expected": [{"memberId": 1, "shareMinor": 1}]
+    },
+    {
+      "name": "equal: two paise among three",
+      "amountMinor": 2, "splitType": "EQUAL",
+      "participants": [{"memberId": 1, "value": null}, {"memberId": 2, "value": null}, {"memberId": 3, "value": null}],
+      "expected": [{"memberId": 1, "shareMinor": 1}, {"memberId": 2, "shareMinor": 1}]
+    },
+    {
+      "name": "equal: the maximum amount among fifty people",
+      "amountMinor": 10000000000, "splitType": "EQUAL",
+      "participants": [
+        {"memberId": 1, "value": null}, {"memberId": 2, "value": null}, {"memberId": 3, "value": null}, {"memberId": 4, "value": null}, {"memberId": 5, "value": null},
+        {"memberId": 6, "value": null}, {"memberId": 7, "value": null}, {"memberId": 8, "value": null}, {"memberId": 9, "value": null}, {"memberId": 10, "value": null},
+        {"memberId": 11, "value": null}, {"memberId": 12, "value": null}, {"memberId": 13, "value": null}, {"memberId": 14, "value": null}, {"memberId": 15, "value": null},
+        {"memberId": 16, "value": null}, {"memberId": 17, "value": null}, {"memberId": 18, "value": null}, {"memberId": 19, "value": null}, {"memberId": 20, "value": null},
+        {"memberId": 21, "value": null}, {"memberId": 22, "value": null}, {"memberId": 23, "value": null}, {"memberId": 24, "value": null}, {"memberId": 25, "value": null},
+        {"memberId": 26, "value": null}, {"memberId": 27, "value": null}, {"memberId": 28, "value": null}, {"memberId": 29, "value": null}, {"memberId": 30, "value": null},
+        {"memberId": 31, "value": null}, {"memberId": 32, "value": null}, {"memberId": 33, "value": null}, {"memberId": 34, "value": null}, {"memberId": 35, "value": null},
+        {"memberId": 36, "value": null}, {"memberId": 37, "value": null}, {"memberId": 38, "value": null}, {"memberId": 39, "value": null}, {"memberId": 40, "value": null},
+        {"memberId": 41, "value": null}, {"memberId": 42, "value": null}, {"memberId": 43, "value": null}, {"memberId": 44, "value": null}, {"memberId": 45, "value": null},
+        {"memberId": 46, "value": null}, {"memberId": 47, "value": null}, {"memberId": 48, "value": null}, {"memberId": 49, "value": null}, {"memberId": 50, "value": null}
+      ],
+      "expectedEach": 200000000
+    },
+    {
+      "name": "exact: shares are the amounts given",
+      "amountMinor": 100000, "splitType": "EXACT",
+      "participants": [{"memberId": 1, "value": 60000}, {"memberId": 2, "value": 25000}, {"memberId": 3, "value": 15000}],
+      "expected": [{"memberId": 1, "shareMinor": 60000}, {"memberId": 2, "shareMinor": 25000}, {"memberId": 3, "shareMinor": 15000}]
+    },
+    {
+      "name": "exact: someone given zero is dropped",
+      "amountMinor": 5000, "splitType": "EXACT",
+      "participants": [{"memberId": 1, "value": 5000}, {"memberId": 2, "value": 0}],
+      "expected": [{"memberId": 1, "shareMinor": 5000}]
+    },
+    {
+      "name": "percent: 100.01 at 50/30/20, the leftover paisa goes to the largest fraction",
+      "amountMinor": 10001, "splitType": "PERCENT",
+      "participants": [{"memberId": 1, "value": 5000}, {"memberId": 2, "value": 3000}, {"memberId": 3, "value": 2000}],
+      "expected": [{"memberId": 1, "shareMinor": 5001}, {"memberId": 2, "shareMinor": 3000}, {"memberId": 3, "shareMinor": 2000}]
+    },
+    {
+      "name": "percent: thirds written as 33.33 / 33.33 / 33.34",
+      "amountMinor": 100000, "splitType": "PERCENT",
+      "participants": [{"memberId": 1, "value": 3333}, {"memberId": 2, "value": 3333}, {"memberId": 3, "value": 3334}],
+      "expected": [{"memberId": 1, "shareMinor": 33330}, {"memberId": 2, "shareMinor": 33330}, {"memberId": 3, "shareMinor": 33340}]
+    },
+    {
+      "name": "percent: equal fractions tie, so the lower member id gets the paisa",
+      "amountMinor": 101, "splitType": "PERCENT",
+      "participants": [{"memberId": 8, "value": 5000}, {"memberId": 3, "value": 5000}],
+      "expected": [{"memberId": 3, "shareMinor": 51}, {"memberId": 8, "shareMinor": 50}]
+    },
+    {
+      "name": "percent: someone at 0% is dropped",
+      "amountMinor": 9999, "splitType": "PERCENT",
+      "participants": [{"memberId": 1, "value": 10000}, {"memberId": 2, "value": 0}],
+      "expected": [{"memberId": 1, "shareMinor": 9999}]
+    },
+    {
+      "name": "percent: one paisa at 99.99 / 0.01 goes whole to the larger fraction",
+      "amountMinor": 1, "splitType": "PERCENT",
+      "participants": [{"memberId": 1, "value": 1}, {"memberId": 2, "value": 9999}],
+      "expected": [{"memberId": 2, "shareMinor": 1}]
+    },
+    {
+      "name": "shares: 2 : 1 : 1",
+      "amountMinor": 10000, "splitType": "SHARES",
+      "participants": [{"memberId": 1, "value": 200}, {"memberId": 2, "value": 100}, {"memberId": 3, "value": 100}],
+      "expected": [{"memberId": 1, "shareMinor": 5000}, {"memberId": 2, "shareMinor": 2500}, {"memberId": 3, "shareMinor": 2500}]
+    },
+    {
+      "name": "shares: 1.5 : 1 of 100.00",
+      "amountMinor": 10000, "splitType": "SHARES",
+      "participants": [{"memberId": 1, "value": 150}, {"memberId": 2, "value": 100}],
+      "expected": [{"memberId": 1, "shareMinor": 6000}, {"memberId": 2, "shareMinor": 4000}]
+    },
+    {
+      "name": "shares: 1 : 1 : 1 behaves like an equal split",
+      "amountMinor": 10000, "splitType": "SHARES",
+      "participants": [{"memberId": 4, "value": 100}, {"memberId": 7, "value": 100}, {"memberId": 9, "value": 100}],
+      "expected": [{"memberId": 4, "shareMinor": 3334}, {"memberId": 7, "shareMinor": 3333}, {"memberId": 9, "shareMinor": 3333}]
+    },
+    {
+      "name": "shares: 3 : 2 : 2 of 10.00, two leftover paise by largest fraction",
+      "amountMinor": 1000, "splitType": "SHARES",
+      "participants": [{"memberId": 1, "value": 300}, {"memberId": 2, "value": 200}, {"memberId": 3, "value": 200}],
+      "expected": [{"memberId": 1, "shareMinor": 428}, {"memberId": 2, "shareMinor": 286}, {"memberId": 3, "shareMinor": 286}]
+    },
+    {
+      "name": "shares: the largest weight against the smallest with the maximum amount stays exact",
+      "amountMinor": 10000000000, "splitType": "SHARES",
+      "participants": [{"memberId": 1, "value": 1000000}, {"memberId": 2, "value": 1}],
+      "expected": [{"memberId": 1, "shareMinor": 9999990000}, {"memberId": 2, "shareMinor": 10000}]
+    }
+  ],
+  "invalid": [
+    {"name": "amount of zero", "amountMinor": 0, "splitType": "EQUAL", "participants": [{"memberId": 1, "value": null}]},
+    {"name": "negative amount", "amountMinor": -100, "splitType": "EQUAL", "participants": [{"memberId": 1, "value": null}]},
+    {"name": "amount above the maximum", "amountMinor": 10000000001, "splitType": "EQUAL", "participants": [{"memberId": 1, "value": null}]},
+    {"name": "no participants", "amountMinor": 1000, "splitType": "EQUAL", "participants": []},
+    {"name": "the same member twice", "amountMinor": 1000, "splitType": "EQUAL", "participants": [{"memberId": 1, "value": null}, {"memberId": 1, "value": null}]},
+    {"name": "equal split given a value", "amountMinor": 1000, "splitType": "EQUAL", "participants": [{"memberId": 1, "value": 500}, {"memberId": 2, "value": null}]},
+    {"name": "exact amounts add up to less", "amountMinor": 1000, "splitType": "EXACT", "participants": [{"memberId": 1, "value": 600}, {"memberId": 2, "value": 399}]},
+    {"name": "exact amounts add up to more", "amountMinor": 1000, "splitType": "EXACT", "participants": [{"memberId": 1, "value": 600}, {"memberId": 2, "value": 401}]},
+    {"name": "exact amount missing", "amountMinor": 1000, "splitType": "EXACT", "participants": [{"memberId": 1, "value": 1000}, {"memberId": 2, "value": null}]},
+    {"name": "negative exact amount", "amountMinor": 1000, "splitType": "EXACT", "participants": [{"memberId": 1, "value": 1500}, {"memberId": 2, "value": -500}]},
+    {"name": "percentages total 99.99", "amountMinor": 1000, "splitType": "PERCENT", "participants": [{"memberId": 1, "value": 5000}, {"memberId": 2, "value": 4999}]},
+    {"name": "percentages total 100.01", "amountMinor": 1000, "splitType": "PERCENT", "participants": [{"memberId": 1, "value": 5000}, {"memberId": 2, "value": 5001}]},
+    {"name": "a percentage above 100", "amountMinor": 1000, "splitType": "PERCENT", "participants": [{"memberId": 1, "value": 15000}, {"memberId": 2, "value": -5000}]},
+    {"name": "percentage missing", "amountMinor": 1000, "splitType": "PERCENT", "participants": [{"memberId": 1, "value": 10000}, {"memberId": 2, "value": null}]},
+    {"name": "a share weight of zero", "amountMinor": 1000, "splitType": "SHARES", "participants": [{"memberId": 1, "value": 100}, {"memberId": 2, "value": 0}]},
+    {"name": "a share weight above the maximum", "amountMinor": 1000, "splitType": "SHARES", "participants": [{"memberId": 1, "value": 1000001}]},
+    {"name": "share weight missing", "amountMinor": 1000, "splitType": "SHARES", "participants": [{"memberId": 1, "value": null}]}
+  ]
+}

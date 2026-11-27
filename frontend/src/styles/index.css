@@ -1,0 +1,121 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens. This block is the single source of truth for colour, type and shape
+ * (docs/UI_UX_SPECIFICATION.md section 2). src/styles/contrast.test.ts reads the colour
+ * values from here and fails the build if a text pair drops below WCAG AA.
+ */
+@theme {
+  --color-paper: #f6f1e7;
+  --color-surface: #fffdf8;
+  --color-sunken: #efe8da;
+  --color-line: #e3daca;
+  --color-ink: #1f1d1a;
+  --color-ink-soft: #6b655c;
+  --color-accent: #c2541d;
+  --color-accent-ink: #a8440f;
+  --color-accent-wash: #f6e3d3;
+  --color-owed: #2f6b4f;
+  --color-owed-wash: #dfeae1;
+  --color-owe: #a3382a;
+  --color-owe-wash: #f7e1dc;
+  --color-charcoal: #26231f;
+
+  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Hanken Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-dialog: 20px;
+
+  --shadow-dialog: 0 12px 32px rgb(31 29 26 / 0.12);
+
+  --breakpoint-sm: 640px;
+  --breakpoint-lg: 1024px;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  /* Page titles and section headings use the serif. Smaller headings (h3) are labels and stay in the sans. */
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  /* Edge adds its own show-password button; ours is already there, and two is confusing. */
+  input::-ms-reveal {
+    display: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The dotted leader that joins a ledger row's label to its amount. */
+@utility leader {
+  flex: 1 1 auto;
+  min-width: 1.5rem;
+  align-self: flex-end;
+  margin-bottom: 0.35em;
+  border-bottom: 1px dotted var(--color-ink-soft);
+  opacity: 0.45;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@utility animate-dialog-in {
+  animation: dialog-in 220ms ease-out;
+}
+
+@utility animate-fade-in {
+  animation: fade-in 150ms ease-out;
+}

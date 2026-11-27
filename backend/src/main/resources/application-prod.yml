@@ -1,0 +1,29 @@
+# Production. Every value comes from the environment; there are no defaults on purpose,
+# so a missing setting stops the application at startup instead of running insecurely.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  mail:
+    host: ${SMTP_HOST}
+    port: ${SMTP_PORT}
+    username: ${SMTP_USER}
+    password: ${SMTP_PASSWORD}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+
+barabar:
+  app-origin: ${APP_ORIGIN}
+  security:
+    # Required, like everything here. Behind Nginx this is the proxy's address or its Docker
+    # network range; without it every visitor would be counted as the proxy. Set it to an
+    # empty value only if the application is exposed to the internet directly.
+    trusted-proxies: ${TRUSTED_PROXIES}
+  auth:
+    jwt-secret: ${JWT_SECRET}
+    cookie-secure: true
+  mail:
+    mode: smtp
+    from: ${MAIL_FROM}

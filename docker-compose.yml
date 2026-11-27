@@ -1,0 +1,35 @@
+# Local development services. Start with:  docker compose up -d
+# The backend and frontend themselves run on your machine (see README.md).
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: barabar
+      MYSQL_USER: barabar
+      MYSQL_PASSWORD: barabar
+      MYSQL_ROOT_PASSWORD: barabar-root
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+00:00
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ubarabar", "-pbarabar"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Catches every email the app sends in development. Inbox: http://localhost:8025
+  # Used from Phase 2 (verification and password-reset emails).
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  mysql-data:

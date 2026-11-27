@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: barabar
+  profiles:
+    default: dev
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: 8080
+  # Forwarded headers are never applied automatically. The one place a forwarded address is
+  # used is the rate limiter, which believes X-Forwarded-For only from the proxies listed in
+  # barabar.security.trusted-proxies (see ClientAddress and docs/ARCHITECTURE.md section 6.5).
+  forward-headers-strategy: none
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+  health:
+    mail:
+      enabled: false
+
+# Generated API documentation is switched on only in the dev profile.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+barabar:
+  security:
+    # Comma-separated IP addresses or CIDR ranges of our own reverse proxy. Empty: trust nobody.
+    trusted-proxies: ${TRUSTED_PROXIES:}
+  auth:
+    access-token-ttl: 15m
+    refresh-token-ttl: 30d
+    cookie-secure: true
+    bcrypt-strength: 12
+    google-client-id: ${GOOGLE_CLIENT_ID:}
+  mail:
+    mode: ${MAIL_MODE:smtp}
+
+logging:
+  pattern:
+    level: "%5p [%X{requestId:-}]"

@@ -1,0 +1,1467 @@
+{
+  "about": "Shared test vectors for balances and for 'who pays whom' with debts simplified. The backend (the real API, against MySQL) and the landing page's TypeScript port must both produce exactly these results. Amounts are paise. Members are numbered 1 to 'members' in the order they joined. 'expectedNet' lists only members who are not square: positive is owed money, negative owes. 'expectedPayments' is in the order the payments are produced. The ledgers named 'demo: ...' are every state the example on the landing page can be in.",
+  "ledgers": [
+    {
+      "name": "demo: villa split equally, dinner, train tickets",
+      "members": 4,
+      "expenses": [
+        {
+          "description": "Villa for two nights",
+          "paidByMemberId": 1,
+          "amountMinor": 1200000,
+          "splitType": "EQUAL",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": null
+            },
+            {
+              "memberId": 2,
+              "value": null
+            },
+            {
+              "memberId": 3,
+              "value": null
+            },
+            {
+              "memberId": 4,
+              "value": null
+            }
+          ]
+        },
+        {
+          "description": "Dinner at the shack",
+          "paidByMemberId": 2,
+          "amountMinor": 400000,
+          "splitType": "EQUAL",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": null
+            },
+            {
+              "memberId": 2,
+              "value": null
+            },
+            {
+              "memberId": 3,
+              "value": null
+            }
+          ]
+        },
+        {
+          "description": "Train tickets",
+          "paidByMemberId": 3,
+          "amountMinor": 640000,
+          "splitType": "EQUAL",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": null
+            },
+            {
+              "memberId": 2,
+              "value": null
+            },
+            {
+              "memberId": 3,
+              "value": null
+            },
+            {
+              "memberId": 4,
+              "value": null
+            }
+          ]
+        }
+      ],
+      "settlements": [],
+      "expectedNet": [
+        {
+          "memberId": 1,
+          "netMinor": 606666
+        },
+        {
+          "memberId": 2,
+          "netMinor": -193333
+        },
+        {
+          "memberId": 3,
+          "netMinor": 46667
+        },
+        {
+          "memberId": 4,
+          "netMinor": -460000
+        }
+      ],
+      "expectedPayments": [
+        {
+          "fromMemberId": 4,
+          "toMemberId": 1,
+          "amountMinor": 460000
+        },
+        {
+          "fromMemberId": 2,
+          "toMemberId": 1,
+          "amountMinor": 146666
+        },
+        {
+          "fromMemberId": 2,
+          "toMemberId": 3,
+          "amountMinor": 46667
+        }
+      ]
+    },
+    {
+      "name": "demo: villa split equally, dinner",
+      "members": 4,
+      "expenses": [
+        {
+          "description": "Villa for two nights",
+          "paidByMemberId": 1,
+          "amountMinor": 1200000,
+          "splitType": "EQUAL",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": null
+            },
+            {
+              "memberId": 2,
+              "value": null
+            },
+            {
+              "memberId": 3,
+              "value": null
+            },
+            {
+              "memberId": 4,
+              "value": null
+            }
+          ]
+        },
+        {
+          "description": "Dinner at the shack",
+          "paidByMemberId": 2,
+          "amountMinor": 400000,
+          "splitType": "EQUAL",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": null
+            },
+            {
+              "memberId": 2,
+              "value": null
+            },
+            {
+              "memberId": 3,
+              "value": null
+            }
+          ]
+        }
+      ],
+      "settlements": [],
+      "expectedNet": [
+        {
+          "memberId": 1,
+          "netMinor": 766666
+        },
+        {
+          "memberId": 2,
+          "netMinor": -33333
+        },
+        {
+          "memberId": 3,
+          "netMinor": -433333
+        },
+        {
+          "memberId": 4,
+          "netMinor": -300000
+        }
+      ],
+      "expectedPayments": [
+        {
+          "fromMemberId": 3,
+          "toMemberId": 1,
+          "amountMinor": 433333
+        },
+        {
+          "fromMemberId": 4,
+          "toMemberId": 1,
+          "amountMinor": 300000
+        },
+        {
+          "fromMemberId": 2,
+          "toMemberId": 1,
+          "amountMinor": 33333
+        }
+      ]
+    },
+    {
+      "name": "demo: villa split equally, train tickets",
+      "members": 4,
+      "expenses": [
+        {
+          "description": "Villa for two nights",
+          "paidByMemberId": 1,
+          "amountMinor": 1200000,
+          "splitType": "EQUAL",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": null
+            },
+            {
+              "memberId": 2,
+              "value": null
+            },
+            {
+              "memberId": 3,
+              "value": null
+            },
+            {
+              "memberId": 4,
+              "value": null
+            }
+          ]
+        },
+        {
+          "description": "Train tickets",
+          "paidByMemberId": 3,
+          "amountMinor": 640000,
+          "splitType": "EQUAL",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": null
+            },
+            {
+              "memberId": 2,
+              "value": null
+            },
+            {
+              "memberId": 3,
+              "value": null
+            },
+            {
+              "memberId": 4,
+              "value": null
+            }
+          ]
+        }
+      ],
+      "settlements": [],
+      "expectedNet": [
+        {
+          "memberId": 1,
+          "netMinor": 740000
+        },
+        {
+          "memberId": 2,
+          "netMinor": -460000
+        },
+        {
+          "memberId": 3,
+          "netMinor": 180000
+        },
+        {
+          "memberId": 4,
+          "netMinor": -460000
+        }
+      ],
+      "expectedPayments": [
+        {
+          "fromMemberId": 2,
+          "toMemberId": 1,
+          "amountMinor": 460000
+        },
+        {
+          "fromMemberId": 4,
+          "toMemberId": 1,
+          "amountMinor": 280000
+        },
+        {
+          "fromMemberId": 4,
+          "toMemberId": 3,
+          "amountMinor": 180000
+        }
+      ]
+    },
+    {
+      "name": "demo: villa split equally",
+      "members": 4,
+      "expenses": [
+        {
+          "description": "Villa for two nights",
+          "paidByMemberId": 1,
+          "amountMinor": 1200000,
+          "splitType": "EQUAL",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": null
+            },
+            {
+              "memberId": 2,
+              "value": null
+            },
+            {
+              "memberId": 3,
+              "value": null
+            },
+            {
+              "memberId": 4,
+              "value": null
+            }
+          ]
+        }
+      ],
+      "settlements": [],
+      "expectedNet": [
+        {
+          "memberId": 1,
+          "netMinor": 900000
+        },
+        {
+          "memberId": 2,
+          "netMinor": -300000
+        },
+        {
+          "memberId": 3,
+          "netMinor": -300000
+        },
+        {
+          "memberId": 4,
+          "netMinor": -300000
+        }
+      ],
+      "expectedPayments": [
+        {
+          "fromMemberId": 2,
+          "toMemberId": 1,
+          "amountMinor": 300000
+        },
+        {
+          "fromMemberId": 3,
+          "toMemberId": 1,
+          "amountMinor": 300000
+        },
+        {
+          "fromMemberId": 4,
+          "toMemberId": 1,
+          "amountMinor": 300000
+        }
+      ]
+    },
+    {
+      "name": "demo: dinner, train tickets",
+      "members": 4,
+      "expenses": [
+        {
+          "description": "Dinner at the shack",
+          "paidByMemberId": 2,
+          "amountMinor": 400000,
+          "splitType": "EQUAL",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": null
+            },
+            {
+              "memberId": 2,
+              "value": null
+            },
+            {
+              "memberId": 3,
+              "value": null
+            }
+          ]
+        },
+        {
+          "description": "Train tickets",
+          "paidByMemberId": 3,
+          "amountMinor": 640000,
+          "splitType": "EQUAL",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": null
+            },
+            {
+              "memberId": 2,
+              "value": null
+            },
+            {
+              "memberId": 3,
+              "value": null
+            },
+            {
+              "memberId": 4,
+              "value": null
+            }
+          ]
+        }
+      ],
+      "settlements": [],
+      "expectedNet": [
+        {
+          "memberId": 1,
+          "netMinor": -293334
+        },
+        {
+          "memberId": 2,
+          "netMinor": 106667
+        },
+        {
+          "memberId": 3,
+          "netMinor": 346667
+        },
+        {
+          "memberId": 4,
+          "netMinor": -160000
+        }
+      ],
+      "expectedPayments": [
+        {
+          "fromMemberId": 1,
+          "toMemberId": 3,
+          "amountMinor": 293334
+        },
+        {
+          "fromMemberId": 4,
+          "toMemberId": 2,
+          "amountMinor": 106667
+        },
+        {
+          "fromMemberId": 4,
+          "toMemberId": 3,
+          "amountMinor": 53333
+        }
+      ]
+    },
+    {
+      "name": "demo: dinner",
+      "members": 4,
+      "expenses": [
+        {
+          "description": "Dinner at the shack",
+          "paidByMemberId": 2,
+          "amountMinor": 400000,
+          "splitType": "EQUAL",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": null
+            },
+            {
+              "memberId": 2,
+              "value": null
+            },
+            {
+              "memberId": 3,
+              "value": null
+            }
+          ]
+        }
+      ],
+      "settlements": [],
+      "expectedNet": [
+        {
+          "memberId": 1,
+          "netMinor": -133334
+        },
+        {
+          "memberId": 2,
+          "netMinor": 266667
+        },
+        {
+          "memberId": 3,
+          "netMinor": -133333
+        }
+      ],
+      "expectedPayments": [
+        {
+          "fromMemberId": 1,
+          "toMemberId": 2,
+          "amountMinor": 133334
+        },
+        {
+          "fromMemberId": 3,
+          "toMemberId": 2,
+          "amountMinor": 133333
+        }
+      ]
+    },
+    {
+      "name": "demo: train tickets",
+      "members": 4,
+      "expenses": [
+        {
+          "description": "Train tickets",
+          "paidByMemberId": 3,
+          "amountMinor": 640000,
+          "splitType": "EQUAL",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": null
+            },
+            {
+              "memberId": 2,
+              "value": null
+            },
+            {
+              "memberId": 3,
+              "value": null
+            },
+            {
+              "memberId": 4,
+              "value": null
+            }
+          ]
+        }
+      ],
+      "settlements": [],
+      "expectedNet": [
+        {
+          "memberId": 1,
+          "netMinor": -160000
+        },
+        {
+          "memberId": 2,
+          "netMinor": -160000
+        },
+        {
+          "memberId": 3,
+          "netMinor": 480000
+        },
+        {
+          "memberId": 4,
+          "netMinor": -160000
+        }
+      ],
+      "expectedPayments": [
+        {
+          "fromMemberId": 1,
+          "toMemberId": 3,
+          "amountMinor": 160000
+        },
+        {
+          "fromMemberId": 2,
+          "toMemberId": 3,
+          "amountMinor": 160000
+        },
+        {
+          "fromMemberId": 4,
+          "toMemberId": 3,
+          "amountMinor": 160000
+        }
+      ]
+    },
+    {
+      "name": "demo: nothing added",
+      "members": 4,
+      "expenses": [],
+      "settlements": [],
+      "expectedNet": [],
+      "expectedPayments": []
+    },
+    {
+      "name": "demo: villa by shares, dinner, train tickets",
+      "members": 4,
+      "expenses": [
+        {
+          "description": "Villa for two nights",
+          "paidByMemberId": 1,
+          "amountMinor": 1200000,
+          "splitType": "SHARES",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": 150
+            },
+            {
+              "memberId": 2,
+              "value": 150
+            },
+            {
+              "memberId": 3,
+              "value": 100
+            },
+            {
+              "memberId": 4,
+              "value": 100
+            }
+          ]
+        },
+        {
+          "description": "Dinner at the shack",
+          "paidByMemberId": 2,
+          "amountMinor": 400000,
+          "splitType": "EQUAL",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": null
+            },
+            {
+              "memberId": 2,
+              "value": null
+            },
+            {
+              "memberId": 3,
+              "value": null
+            }
+          ]
+        },
+        {
+          "description": "Train tickets",
+          "paidByMemberId": 3,
+          "amountMinor": 640000,
+          "splitType": "EQUAL",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": null
+            },
+            {
+              "memberId": 2,
+              "value": null
+            },
+            {
+              "memberId": 3,
+              "value": null
+            },
+            {
+              "memberId": 4,
+              "value": null
+            }
+          ]
+        }
+      ],
+      "settlements": [],
+      "expectedNet": [
+        {
+          "memberId": 1,
+          "netMinor": 546666
+        },
+        {
+          "memberId": 2,
+          "netMinor": -253333
+        },
+        {
+          "memberId": 3,
+          "netMinor": 106667
+        },
+        {
+          "memberId": 4,
+          "netMinor": -400000
+        }
+      ],
+      "expectedPayments": [
+        {
+          "fromMemberId": 4,
+          "toMemberId": 1,
+          "amountMinor": 400000
+        },
+        {
+          "fromMemberId": 2,
+          "toMemberId": 1,
+          "amountMinor": 146666
+        },
+        {
+          "fromMemberId": 2,
+          "toMemberId": 3,
+          "amountMinor": 106667
+        }
+      ]
+    },
+    {
+      "name": "demo: villa by shares, dinner",
+      "members": 4,
+      "expenses": [
+        {
+          "description": "Villa for two nights",
+          "paidByMemberId": 1,
+          "amountMinor": 1200000,
+          "splitType": "SHARES",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": 150
+            },
+            {
+              "memberId": 2,
+              "value": 150
+            },
+            {
+              "memberId": 3,
+              "value": 100
+            },
+            {
+              "memberId": 4,
+              "value": 100
+            }
+          ]
+        },
+        {
+          "description": "Dinner at the shack",
+          "paidByMemberId": 2,
+          "amountMinor": 400000,
+          "splitType": "EQUAL",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": null
+            },
+            {
+              "memberId": 2,
+              "value": null
+            },
+            {
+              "memberId": 3,
+              "value": null
+            }
+          ]
+        }
+      ],
+      "settlements": [],
+      "expectedNet": [
+        {
+          "memberId": 1,
+          "netMinor": 706666
+        },
+        {
+          "memberId": 2,
+          "netMinor": -93333
+        },
+        {
+          "memberId": 3,
+          "netMinor": -373333
+        },
+        {
+          "memberId": 4,
+          "netMinor": -240000
+        }
+      ],
+      "expectedPayments": [
+        {
+          "fromMemberId": 3,
+          "toMemberId": 1,
+          "amountMinor": 373333
+        },
+        {
+          "fromMemberId": 4,
+          "toMemberId": 1,
+          "amountMinor": 240000
+        },
+        {
+          "fromMemberId": 2,
+          "toMemberId": 1,
+          "amountMinor": 93333
+        }
+      ]
+    },
+    {
+      "name": "demo: villa by shares, train tickets",
+      "members": 4,
+      "expenses": [
+        {
+          "description": "Villa for two nights",
+          "paidByMemberId": 1,
+          "amountMinor": 1200000,
+          "splitType": "SHARES",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": 150
+            },
+            {
+              "memberId": 2,
+              "value": 150
+            },
+            {
+              "memberId": 3,
+              "value": 100
+            },
+            {
+              "memberId": 4,
+              "value": 100
+            }
+          ]
+        },
+        {
+          "description": "Train tickets",
+          "paidByMemberId": 3,
+          "amountMinor": 640000,
+          "splitType": "EQUAL",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": null
+            },
+            {
+              "memberId": 2,
+              "value": null
+            },
+            {
+              "memberId": 3,
+              "value": null
+            },
+            {
+              "memberId": 4,
+              "value": null
+            }
+          ]
+        }
+      ],
+      "settlements": [],
+      "expectedNet": [
+        {
+          "memberId": 1,
+          "netMinor": 680000
+        },
+        {
+          "memberId": 2,
+          "netMinor": -520000
+        },
+        {
+          "memberId": 3,
+          "netMinor": 240000
+        },
+        {
+          "memberId": 4,
+          "netMinor": -400000
+        }
+      ],
+      "expectedPayments": [
+        {
+          "fromMemberId": 2,
+          "toMemberId": 1,
+          "amountMinor": 520000
+        },
+        {
+          "fromMemberId": 4,
+          "toMemberId": 3,
+          "amountMinor": 240000
+        },
+        {
+          "fromMemberId": 4,
+          "toMemberId": 1,
+          "amountMinor": 160000
+        }
+      ]
+    },
+    {
+      "name": "demo: villa by shares",
+      "members": 4,
+      "expenses": [
+        {
+          "description": "Villa for two nights",
+          "paidByMemberId": 1,
+          "amountMinor": 1200000,
+          "splitType": "SHARES",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": 150
+            },
+            {
+              "memberId": 2,
+              "value": 150
+            },
+            {
+              "memberId": 3,
+              "value": 100
+            },
+            {
+              "memberId": 4,
+              "value": 100
+            }
+          ]
+        }
+      ],
+      "settlements": [],
+      "expectedNet": [
+        {
+          "memberId": 1,
+          "netMinor": 840000
+        },
+        {
+          "memberId": 2,
+          "netMinor": -360000
+        },
+        {
+          "memberId": 3,
+          "netMinor": -240000
+        },
+        {
+          "memberId": 4,
+          "netMinor": -240000
+        }
+      ],
+      "expectedPayments": [
+        {
+          "fromMemberId": 2,
+          "toMemberId": 1,
+          "amountMinor": 360000
+        },
+        {
+          "fromMemberId": 3,
+          "toMemberId": 1,
+          "amountMinor": 240000
+        },
+        {
+          "fromMemberId": 4,
+          "toMemberId": 1,
+          "amountMinor": 240000
+        }
+      ]
+    },
+    {
+      "name": "one paisa cannot be shared three ways: the payer is left owed 67 and 66 paise",
+      "members": 4,
+      "expenses": [
+        {
+          "description": "Tea",
+          "paidByMemberId": 1,
+          "amountMinor": 100,
+          "splitType": "EQUAL",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": null
+            },
+            {
+              "memberId": 2,
+              "value": null
+            },
+            {
+              "memberId": 3,
+              "value": null
+            }
+          ]
+        }
+      ],
+      "settlements": [],
+      "expectedNet": [
+        {
+          "memberId": 1,
+          "netMinor": 66
+        },
+        {
+          "memberId": 2,
+          "netMinor": -33
+        },
+        {
+          "memberId": 3,
+          "netMinor": -33
+        }
+      ],
+      "expectedPayments": [
+        {
+          "fromMemberId": 2,
+          "toMemberId": 1,
+          "amountMinor": 33
+        },
+        {
+          "fromMemberId": 3,
+          "toMemberId": 1,
+          "amountMinor": 33
+        }
+      ]
+    },
+    {
+      "name": "someone pays for others and takes no share themself",
+      "members": 4,
+      "expenses": [
+        {
+          "description": "Tickets",
+          "paidByMemberId": 4,
+          "amountMinor": 90000,
+          "splitType": "EQUAL",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": null
+            },
+            {
+              "memberId": 2,
+              "value": null
+            },
+            {
+              "memberId": 3,
+              "value": null
+            }
+          ]
+        }
+      ],
+      "settlements": [],
+      "expectedNet": [
+        {
+          "memberId": 1,
+          "netMinor": -30000
+        },
+        {
+          "memberId": 2,
+          "netMinor": -30000
+        },
+        {
+          "memberId": 3,
+          "netMinor": -30000
+        },
+        {
+          "memberId": 4,
+          "netMinor": 90000
+        }
+      ],
+      "expectedPayments": [
+        {
+          "fromMemberId": 1,
+          "toMemberId": 4,
+          "amountMinor": 30000
+        },
+        {
+          "fromMemberId": 2,
+          "toMemberId": 4,
+          "amountMinor": 30000
+        },
+        {
+          "fromMemberId": 3,
+          "toMemberId": 4,
+          "amountMinor": 30000
+        }
+      ]
+    },
+    {
+      "name": "an exact split, with a participant at nothing dropped",
+      "members": 4,
+      "expenses": [
+        {
+          "description": "Groceries",
+          "paidByMemberId": 2,
+          "amountMinor": 123456,
+          "splitType": "EXACT",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": 100000
+            },
+            {
+              "memberId": 2,
+              "value": 23456
+            },
+            {
+              "memberId": 3,
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "settlements": [],
+      "expectedNet": [
+        {
+          "memberId": 1,
+          "netMinor": -100000
+        },
+        {
+          "memberId": 2,
+          "netMinor": 100000
+        }
+      ],
+      "expectedPayments": [
+        {
+          "fromMemberId": 1,
+          "toMemberId": 2,
+          "amountMinor": 100000
+        }
+      ]
+    },
+    {
+      "name": "a payment reduces what is owed",
+      "members": 4,
+      "expenses": [
+        {
+          "description": "Cab",
+          "paidByMemberId": 1,
+          "amountMinor": 120000,
+          "splitType": "EQUAL",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": null
+            },
+            {
+              "memberId": 2,
+              "value": null
+            },
+            {
+              "memberId": 3,
+              "value": null
+            },
+            {
+              "memberId": 4,
+              "value": null
+            }
+          ]
+        }
+      ],
+      "settlements": [
+        {
+          "fromMemberId": 2,
+          "toMemberId": 1,
+          "amountMinor": 30000
+        },
+        {
+          "fromMemberId": 3,
+          "toMemberId": 1,
+          "amountMinor": 10000
+        }
+      ],
+      "expectedNet": [
+        {
+          "memberId": 1,
+          "netMinor": 50000
+        },
+        {
+          "memberId": 3,
+          "netMinor": -20000
+        },
+        {
+          "memberId": 4,
+          "netMinor": -30000
+        }
+      ],
+      "expectedPayments": [
+        {
+          "fromMemberId": 4,
+          "toMemberId": 1,
+          "amountMinor": 30000
+        },
+        {
+          "fromMemberId": 3,
+          "toMemberId": 1,
+          "amountMinor": 20000
+        }
+      ]
+    },
+    {
+      "name": "paying back in full leaves everyone square",
+      "members": 4,
+      "expenses": [
+        {
+          "description": "Cab",
+          "paidByMemberId": 1,
+          "amountMinor": 90000,
+          "splitType": "EQUAL",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": null
+            },
+            {
+              "memberId": 2,
+              "value": null
+            },
+            {
+              "memberId": 3,
+              "value": null
+            }
+          ]
+        }
+      ],
+      "settlements": [
+        {
+          "fromMemberId": 2,
+          "toMemberId": 1,
+          "amountMinor": 30000
+        },
+        {
+          "fromMemberId": 3,
+          "toMemberId": 1,
+          "amountMinor": 30000
+        }
+      ],
+      "expectedNet": [],
+      "expectedPayments": []
+    },
+    {
+      "name": "paying too much turns the debt round",
+      "members": 4,
+      "expenses": [
+        {
+          "description": "Cab",
+          "paidByMemberId": 1,
+          "amountMinor": 60000,
+          "splitType": "EQUAL",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": null
+            },
+            {
+              "memberId": 2,
+              "value": null
+            }
+          ]
+        }
+      ],
+      "settlements": [
+        {
+          "fromMemberId": 2,
+          "toMemberId": 1,
+          "amountMinor": 50000
+        }
+      ],
+      "expectedNet": [
+        {
+          "memberId": 1,
+          "netMinor": -20000
+        },
+        {
+          "memberId": 2,
+          "netMinor": 20000
+        }
+      ],
+      "expectedPayments": [
+        {
+          "fromMemberId": 1,
+          "toMemberId": 2,
+          "amountMinor": 20000
+        }
+      ]
+    },
+    {
+      "name": "equal amounts owed: the lower member id is matched first",
+      "members": 4,
+      "expenses": [
+        {
+          "description": "Lunch",
+          "paidByMemberId": 1,
+          "amountMinor": 40000,
+          "splitType": "EQUAL",
+          "participants": [
+            {
+              "memberId": 3,
+              "value": null
+            },
+            {
+              "memberId": 4,
+              "value": null
+            }
+          ]
+        },
+        {
+          "description": "Coffee",
+          "paidByMemberId": 2,
+          "amountMinor": 40000,
+          "splitType": "EQUAL",
+          "participants": [
+            {
+              "memberId": 3,
+              "value": null
+            },
+            {
+              "memberId": 4,
+              "value": null
+            }
+          ]
+        }
+      ],
+      "settlements": [],
+      "expectedNet": [
+        {
+          "memberId": 1,
+          "netMinor": 40000
+        },
+        {
+          "memberId": 2,
+          "netMinor": 40000
+        },
+        {
+          "memberId": 3,
+          "netMinor": -40000
+        },
+        {
+          "memberId": 4,
+          "netMinor": -40000
+        }
+      ],
+      "expectedPayments": [
+        {
+          "fromMemberId": 3,
+          "toMemberId": 1,
+          "amountMinor": 40000
+        },
+        {
+          "fromMemberId": 4,
+          "toMemberId": 2,
+          "amountMinor": 40000
+        }
+      ]
+    },
+    {
+      "name": "the worked example from the architecture document",
+      "members": 4,
+      "expenses": [
+        {
+          "description": "a",
+          "paidByMemberId": 1,
+          "amountMinor": 500000,
+          "splitType": "EXACT",
+          "participants": [
+            {
+              "memberId": 3,
+              "value": 350000
+            },
+            {
+              "memberId": 4,
+              "value": 150000
+            }
+          ]
+        },
+        {
+          "description": "b",
+          "paidByMemberId": 2,
+          "amountMinor": 100000,
+          "splitType": "EXACT",
+          "participants": [
+            {
+              "memberId": 4,
+              "value": 100000
+            }
+          ]
+        }
+      ],
+      "settlements": [],
+      "expectedNet": [
+        {
+          "memberId": 1,
+          "netMinor": 500000
+        },
+        {
+          "memberId": 2,
+          "netMinor": 100000
+        },
+        {
+          "memberId": 3,
+          "netMinor": -350000
+        },
+        {
+          "memberId": 4,
+          "netMinor": -250000
+        }
+      ],
+      "expectedPayments": [
+        {
+          "fromMemberId": 3,
+          "toMemberId": 1,
+          "amountMinor": 350000
+        },
+        {
+          "fromMemberId": 4,
+          "toMemberId": 1,
+          "amountMinor": 150000
+        },
+        {
+          "fromMemberId": 4,
+          "toMemberId": 2,
+          "amountMinor": 100000
+        }
+      ]
+    },
+    {
+      "name": "debts that cancel through a third person need fewer payments",
+      "members": 4,
+      "expenses": [
+        {
+          "description": "a",
+          "paidByMemberId": 1,
+          "amountMinor": 30000,
+          "splitType": "EXACT",
+          "participants": [
+            {
+              "memberId": 2,
+              "value": 30000
+            }
+          ]
+        },
+        {
+          "description": "b",
+          "paidByMemberId": 2,
+          "amountMinor": 30000,
+          "splitType": "EXACT",
+          "participants": [
+            {
+              "memberId": 3,
+              "value": 30000
+            }
+          ]
+        }
+      ],
+      "settlements": [],
+      "expectedNet": [
+        {
+          "memberId": 1,
+          "netMinor": 30000
+        },
+        {
+          "memberId": 3,
+          "netMinor": -30000
+        }
+      ],
+      "expectedPayments": [
+        {
+          "fromMemberId": 3,
+          "toMemberId": 1,
+          "amountMinor": 30000
+        }
+      ]
+    },
+    {
+      "name": "a circle of debts cancels to nothing",
+      "members": 4,
+      "expenses": [
+        {
+          "description": "a",
+          "paidByMemberId": 1,
+          "amountMinor": 30000,
+          "splitType": "EXACT",
+          "participants": [
+            {
+              "memberId": 2,
+              "value": 30000
+            }
+          ]
+        },
+        {
+          "description": "b",
+          "paidByMemberId": 2,
+          "amountMinor": 30000,
+          "splitType": "EXACT",
+          "participants": [
+            {
+              "memberId": 3,
+              "value": 30000
+            }
+          ]
+        },
+        {
+          "description": "c",
+          "paidByMemberId": 3,
+          "amountMinor": 30000,
+          "splitType": "EXACT",
+          "participants": [
+            {
+              "memberId": 1,
+              "value": 30000
+            }
+          ]
+        }
+      ],
+      "settlements": [],
+      "expectedNet": [],
+      "expectedPayments": []
+    }
+  ]
+}
