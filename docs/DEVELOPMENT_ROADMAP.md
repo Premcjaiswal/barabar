@@ -600,6 +600,7 @@ Verified:
 - **The production stack, rehearsed** (`deploy/rehearse.sh`, 51 checks, all passing on this machine): the real images build and all services become healthy. From the outside: plain HTTP redirects to HTTPS and ignores a forged Host header; HSTS, the Content-Security-Policy and the other headers are present on pages and files; hashed files are cached for a year and the page itself is not; the API carries its own headers with none duplicated; the API documentation, the Swagger page, the actuator index and the development sample account are all absent; a cookie request from another origin is refused; an oversized request is refused. The backend and MySQL cannot be reached except through Nginx, and only the web container publishes ports. The backend runs the production profile as a non-root user. A new account registers, the verification email is really sent over SMTP with a link to the HTTPS address, and the link works. Forty sign-in attempts each claiming a different address in `X-Forwarded-For`, `Forwarded` and `X-Real-IP` are still rate-limited as one visitor. A backup is written, readable by its owner only, restores into a scratch database with all 13 tables, and contains the account just created.
 - **In a browser under the production security policy** (`production-stack.spec.ts`, Edge): landing, legal, log-in and registration pages, creating a circle through a dialog, Overview, Activity and Insights, and a reload that keeps the session, with no policy refusal, script error or failed request. Both fonts load. The contact address appears on the Privacy page.
 - **End-to-end and accessibility:** all 17 browser tests pass (the 15 from earlier phases, re-run after this phase's changes, plus the 2 above).
+- **CI on GitHub:** all four jobs passed on the first push of this phase (commit `4a203a1`, 2026-11-27): backend, frontend, end-to-end and accessibility in Chrome, and the production stack rehearsal with the browser check under the production security policy. On the CI machine no setting is present in the environment, so the start-up check was exercised for all eleven required settings there.
 - **Lighthouse** was not re-measured in this phase; the Phase 8 figures stand (phone 93 and 100, desktop 100 and 100 for performance and accessibility).
 
 Not verified:
@@ -608,7 +609,6 @@ Not verified:
 - **A manual pass on a real phone and tablet.** Phone and tablet widths were tested in desktop browsers only.
 - **Real Google sign-in**, as before. The Content-Security-Policy entries for Google follow Google's documentation and have not been tried against the live service.
 - **The legal texts** have not been reviewed by a lawyer.
-- Whether the new CI jobs pass on GitHub is recorded below once they have run.
 
 Problems found and fixed in this phase:
 
