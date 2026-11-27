@@ -2,7 +2,16 @@
 
 Shared expenses, kept even. A web app for groups ("circles") to record shared costs and see who owes whom.
 
-**Status:** Phase 8 (account page, account deletion, legal pages and the landing page) of 9 complete. Hardening and the public deployment are still to come. See [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md) for progress.
+**Status:** all nine phases are built. The application is hardened and packaged for deployment, and the production stack is rehearsed on every push; putting it on a public server needs a server, a domain and an email account, and is described step by step in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). See [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md) for what was done and verified in each phase.
+
+| To | Read |
+|---|---|
+| Use the application | [docs/USER_GUIDE.md](docs/USER_GUIDE.md) |
+| Run it on your computer | this page |
+| Put it on a server | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
+| Understand how it is built | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md), [docs/API_SPECIFICATION.md](docs/API_SPECIFICATION.md) |
+| See the security review | [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md) |
+| Write the project report | [docs/PROJECT_REPORT.md](docs/PROJECT_REPORT.md) |
 
 ## What you need
 
@@ -10,7 +19,7 @@ Shared expenses, kept even. A web app for groups ("circles") to record shared co
 |---|---|---|
 | Java | 21 | |
 | Maven | 3.9+ | |
-| Node.js | 22 or 24 (LTS) | Odd-numbered releases such as 23 work but are not supported by the newest test tooling |
+| Node.js | 22 or 24 (LTS) | CI uses 24. Odd-numbered releases such as 23 work, with a warning from the test tooling at install |
 | MySQL | 8.0.16+ | Through Docker (recommended) or installed locally |
 | Docker | optional | Runs MySQL and the mail catcher, and is needed for the database integration tests |
 
@@ -38,6 +47,8 @@ Both give you a database `barabar` with the login `barabar` / `barabar` on `loca
 cd backend
 mvn spring-boot:run
 ```
+
+`mvn spring-boot:run` starts it with the development profile. (The built jar has no default profile on purpose: `java -jar` needs `SPRING_PROFILES_ACTIVE=dev` for development, and refuses to start without a profile rather than fall back on development settings.)
 
 It listens on http://localhost:8080. Health check: http://localhost:8080/actuator/health. API documentation (development only): http://localhost:8080/swagger-ui.html
 
@@ -84,7 +95,8 @@ In development there is also a component gallery at http://localhost:5173/dev/co
 | `npm run lint` | `frontend/` | Lint |
 | `npm run typecheck` | `frontend/` | TypeScript |
 | `npm run build` | `frontend/` | Production build into `frontend/dist` |
-| `npm run e2e` | `frontend/` | The end-to-end core journey in a real browser. Needs the backend running; see below |
+| `npm run e2e` | `frontend/` | The end-to-end journeys and the accessibility scan in a real browser. Needs the backend running; see below |
+| `bash deploy/rehearse.sh` | repository root | Builds the production images, starts the production stack on this machine and checks it from the outside. Needs Docker, and ports 80 and 443 free |
 
 To run the integration tests without Docker, create an empty schema and point the tests at it. They delete all rows between tests, so never use a database you care about:
 
@@ -92,7 +104,9 @@ To run the integration tests without Docker, create an empty schema and point th
 TEST_DB_URL="jdbc:mysql://localhost:3306/barabar_test?connectionTimeZone=UTC" TEST_DB_USER=barabar TEST_DB_PASSWORD=barabar mvn verify
 ```
 
-CI (`.github/workflows/ci.yml`) runs the unit, integration and build steps on every push, with Docker, so the database tests always run there. It does not run the end-to-end test yet.
+CI (`.github/workflows/ci.yml`) runs four jobs on every push: the backend tests (with Docker, so the database tests always run there); the frontend audit, lint, type-check, tests and build; the end-to-end and accessibility tests in Chrome; and a rehearsal of the production stack.
+
+`PerformanceTest` seeds one circle with 50 members and 5,000 expenses and fails if any page of it takes more than 500 ms; the timings are written to `backend/target/performance.txt`.
 
 ### End-to-end test
 
@@ -111,6 +125,8 @@ CI (`.github/workflows/ci.yml`) runs the unit, integration and build steps on ev
 
 `frontend/e2e/account-landing.spec.ts` covers the landing page and its example, the legal pages, the Account page and deleting an account. It registers two new accounts on each run and takes screenshots in the same way.
 
+`frontend/e2e/production-stack.spec.ts` is skipped unless `E2E_PROD_URL` is set. It uses the site as served by the production stack, to catch anything the production Content-Security-Policy would refuse: `bash deploy/rehearse.sh --keep`, then `E2E_PROD_URL=https://localhost npm run e2e -- production-stack`.
+
 `frontend/e2e/accessibility.spec.ts` is run by the same command. It scans every page and dialog for accessibility rule violations and checks keyboard use, focus and form errors. Both of these log in as a sample account, so they need the sample data described above.
 
 Each run of the journey creates fresh accounts, so it can be repeated against the same database. The server allows twenty sign-ups an hour from one address and each run makes two; if a run is refused for that reason, restart the backend (the counts are kept in memory).
@@ -118,10 +134,13 @@ Each run of the journey creates fresh accounts, so it can be repeated against th
 ## Layout
 
 ```
-docs/        planning documents: plan, architecture, schema, API, UI, roadmap
-backend/     Spring Boot application (Java 21, Maven)
+docs/        plan, architecture, schema, API, UI, roadmap, security review, and the deployment and user guides
+backend/     Spring Boot application (Java 21, Maven), and its Dockerfile
 frontend/    React + Vite + TypeScript application (end-to-end tests in frontend/e2e)
-scripts/     helper scripts
+deploy/      production: Nginx configuration, the web image, backup, restore, certificate and check scripts
+scripts/     development helper scripts
+docker-compose.yml        development services (MySQL and a mail catcher)
+docker-compose.prod.yml   the production stack
 ```
 
 Conventions worth knowing before changing code:
@@ -130,6 +149,8 @@ Conventions worth knowing before changing code:
 - **Shares are computed by the split engine, on the server.** `backend/.../split/SplitEngine.java` is the authority; `frontend/src/lib/split.ts` mirrors it for live previews. Both must pass the shared vectors in `backend/src/test/resources/vectors/split-vectors.json`: change the rules in one and the other's tests fail.
 - **A balance is never stored.** `backend/.../member/MemberLedger.java` computes net balances from the ledger on every request, and is the only place that does. `backend/.../balance/Debts.java` turns them into "who pays whom" and has no database in it, so it can be tested exhaustively.
 - **Repeating expenses are created by a daily job** (`backend/.../recurring/RecurringJob.java`, 00:30 Indian time and at start-up). It is safe to run any number of times: it takes the circle's lock like every other ledger change, and a unique key stops an occurrence being created twice.
+- **Old data is erased by a nightly job** (`backend/.../maintenance/PurgeJob.java`, 03:15 Indian time and at start-up): circles deleted more than 30 days ago, and tokens and invitations 30 days after they expire. The Privacy page promises this; change the two together.
+- **Ending an account's sessions is immediate.** Access tokens carry the account's session counter (`users.session_epoch`); raising it refuses every token issued before. Anything that must sign everyone else out calls `User.endAllSessions`.
 - **Every API error is `application/problem+json`** with a stable `code`, produced by `GlobalExceptionHandler`.
 - **Design tokens live in `frontend/src/styles/index.css`.** A test fails if a text colour pair drops below WCAG AA.
 - **No dead controls.** A navigation item or button is added in the phase that builds what it does.

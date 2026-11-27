@@ -38,7 +38,106 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      - run: npm audit --audit-level=high
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  # The whole application in a real browser: the backend against MySQL, the web app, and
+  # Chrome driving it. Includes the accessibility scan of every page and dialog.
+  e2e:
+    name: End-to-end and accessibility (Chrome)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: barabar
+          MYSQL_USER: barabar
+          MYSQL_PASSWORD: barabar
+          MYSQL_ROOT_PASSWORD: barabar-root
+          TZ: UTC
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -ubarabar -pbarabar --silent"
+          --health-interval=5s --health-timeout=3s --health-retries=30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build the backend
+        working-directory: backend
+        run: mvn -B -q package -DskipTests
+      - name: Start the backend (development profile, emails written to its log)
+        working-directory: backend
+        env:
+          SPRING_PROFILES_ACTIVE: dev
+          MAIL_MODE: log
+        run: |
+          nohup java -jar target/barabar-*.jar > backend.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl --silent --fail http://localhost:8080/actuator/health > /dev/null; then
+              echo "The backend is up."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "The backend did not start:"
+          tail -n 100 backend.log
+          exit 1
+      - name: Install the web app
+        working-directory: frontend
+        run: npm ci
+      - name: Run the browser tests
+        working-directory: frontend
+        env:
+          E2E_BROWSER: chrome
+          E2E_BACKEND_LOG: ../backend/backend.log
+        run: npm run e2e
+      - name: Keep the traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-traces
+          path: |
+            frontend/test-results/
+            backend/backend.log
+          retention-days: 7
+
+  # A dress rehearsal of the deployment: builds the production images, starts the stack from
+  # docker-compose.prod.yml, and checks from the outside that it is locked down and works
+  # (HTTPS, security headers, email, backup and restore). Then a browser uses the site under
+  # the production Content-Security-Policy.
+  deployment:
+    name: Production stack rehearsal
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build, start and check the production stack
+        run: bash deploy/rehearse.sh --keep
+      - name: Use the site in a browser under the production security policy
+        working-directory: frontend
+        env:
+          E2E_BROWSER: chrome
+          E2E_PROD_URL: https://localhost
+        run: |
+          npm ci
+          npx playwright test production-stack
+      - name: Logs, if anything failed
+        if: failure()
+        run: docker compose -p barabar-rehearsal logs --tail 200

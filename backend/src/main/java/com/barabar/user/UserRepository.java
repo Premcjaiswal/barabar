@@ -17,6 +17,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByIdAndStatus(Long id, User.Status status);
 
+    /** The session counter of an account that is still open; empty for a closed or unknown one. */
+    @Query("select u.sessionEpoch from User u where u.id = :id and u.status = com.barabar.user.User.Status.ACTIVE")
+    Optional<Integer> findSessionEpochOfActive(@Param("id") Long id);
+
     /** Locks the row, so two requests changing or closing one account take turns. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from User u where u.id = :id")

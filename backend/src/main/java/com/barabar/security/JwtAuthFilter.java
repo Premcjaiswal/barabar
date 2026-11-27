@@ -1,6 +1,5 @@
 package com.barabar.security;
 
-import com.barabar.user.User;
 import com.barabar.user.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -15,8 +14,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * Reads {@code Authorization: Bearer <token>}. A valid token authenticates the request;
- * a missing or invalid one, or one for an account that has since been deleted, leaves it
- * anonymous, and the access rules then decide (401 where needed).
+ * a missing or invalid one, one for an account that has since been deleted, or one issued
+ * before the account's sessions were ended, leaves it anonymous, and the access rules then
+ * decide (401 where needed).
  */
 public class JwtAuthFilter extends OncePerRequestFilter {
 
@@ -35,18 +35,21 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         String header = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (header != null && header.startsWith(PREFIX)) {
-            // A token outlives the account it was issued for by up to its lifetime, so the
-            // account is checked too: deleting an account ends its access at once.
-            jwt.verify(header.substring(PREFIX.length()).trim()).filter(this::accountIsOpen).ifPresent(userId -> {
+            // A token would otherwise outlive a deleted account, a password change or a reset by
+            // up to its lifetime. So the account is looked up too: it must still be open, and
+            // its session counter must be the one the token was issued with.
+            jwt.verify(header.substring(PREFIX.length()).trim()).filter(this::stillCurrent).ifPresent(token -> {
                 var authentication =
-                        new UsernamePasswordAuthenticationToken(new AuthUser(userId), null, List.of());
+                        new UsernamePasswordAuthenticationToken(new AuthUser(token.userId()), null, List.of());
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             });
         }
         chain.doFilter(request, response);
     }
 
-    private boolean accountIsOpen(Long userId) {
-        return users.existsByIdAndStatus(userId, User.Status.ACTIVE);
+    private boolean stillCurrent(JwtService.AccessToken token) {
+        return users.findSessionEpochOfActive(token.userId())
+                .filter(epoch -> epoch == token.sessionEpoch())
+                .isPresent();
     }
 }

@@ -73,6 +73,7 @@ In JPA the composite keys are database constraints only; entities keep ordinary 
 | email_verified_at | DATETIME(6) | yes | |
 | phone | VARCHAR(20) | yes | E.164 |
 | status | VARCHAR(10) | no | `ACTIVE`, `DELETED` |
+| session_epoch | INT | no | default 0. Every access token carries the value it was issued with; raising it ends all of the account's sessions at once (ARCHITECTURE.md 6.1). Added in V6 |
 | created_at, updated_at | DATETIME(6) | no | |
 | deleted_at | DATETIME(6) | yes | |
 
@@ -292,7 +293,7 @@ In JPA the composite keys are database constraints only; entities keep ordinary 
 | Placeholder member that no expense, split, settlement or recurring template references (deleted rows included) | Hard delete allowed (admin). Its invitations cascade. Any other placeholder is removed like a normal member: status `REMOVED` at zero balance. |
 | User account | Row anonymised (3.1), with `email_verified_at` cleared too. Refresh and auth tokens deleted. Every member row of the user, in any circle and any state, keeps its link to the anonymised user and gets `display_name = 'Deleted user'`. In live circles where the user was active: status `LEFT` where the balance is zero; where it is not, the row stays `ACTIVE` with role `MEMBER` so the others can settle with it, and an admin removes it afterwards. Recurring templates that include the member are paused and flagged in both cases. If the user was the only admin, the role passes to the longest-standing active member whose account is active (`MEMBER_ROLE_CHANGED` with no actor), or the circle is soft-deleted when there is none. An `ACCOUNT_DELETED` entry with no actor and no name is added to each circle that remains. Names copied into earlier activity entries are overwritten: `name`, `from` and `to` in entries about that member, and `from` or `to` in entries about settlements the member paid or received. |
 | Recurring template | Hard delete; generated expenses remain with `recurring_id` set to null. |
-| Expired tokens and invitations | Purged nightly once 30 days past expiry. |
+| Expired tokens and invitations | Purged nightly once 30 days past expiry: refresh tokens, email-verification and password-reset tokens, and invitations (`PurgeJob`, 03:15 Indian time). The member an invitation was for is not affected. |
 
 `ON DELETE RESTRICT` on every member reference from money tables is deliberate: the database itself refuses to remove a member who appears in the ledger.
 

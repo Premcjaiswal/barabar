@@ -19,12 +19,17 @@ import org.springframework.stereotype.Service;
 
 /**
  * Issues and verifies access tokens: short-lived JWTs signed with HS256.
- * A token carries only the user id, issue time and expiry.
+ * A token carries only the user id, the account's session counter, issue time and expiry.
  */
 @Service
 public class JwtService {
 
     private static final int MIN_SECRET_BYTES = 32;
+    private static final String EPOCH_CLAIM = "ep";
+
+    /** What a valid token says: whose it is, and the account's session counter when it was issued. */
+    public record AccessToken(long userId, int sessionEpoch) {
+    }
 
     private final byte[] secret;
     private final Duration ttl;
@@ -44,10 +49,11 @@ public class JwtService {
         return ttl;
     }
 
-    public String issue(long userId) {
+    public String issue(long userId, int sessionEpoch) {
         Instant now = clock.instant();
         JWTClaimsSet claims = new JWTClaimsSet.Builder()
                 .subject(Long.toString(userId))
+                .claim(EPOCH_CLAIM, sessionEpoch)
                 .issueTime(Date.from(now))
                 .expirationTime(Date.from(now.plus(ttl)))
                 .build();
@@ -61,10 +67,11 @@ public class JwtService {
     }
 
     /**
-     * Returns the user id when the token is ours, intact and unexpired; otherwise empty.
-     * Never throws: any malformed or forged input is simply "not authenticated".
+     * Returns what the token says when it is ours, intact and unexpired; otherwise empty.
+     * Never throws: any malformed or forged input is simply "not authenticated". Whether the
+     * session counter is still current is the caller's check (JwtAuthFilter).
      */
-    public Optional<Long> verify(String token) {
+    public Optional<AccessToken> verify(String token) {
         try {
             SignedJWT jwt = SignedJWT.parse(token);
             // Pin the algorithm: reject "none" and anything that is not exactly HS256.
@@ -79,7 +86,11 @@ public class JwtService {
             if (expiry == null || !expiry.toInstant().isAfter(clock.instant())) {
                 return Optional.empty();
             }
-            return Optional.of(Long.parseLong(claims.getSubject()));
+            Integer epoch = claims.getIntegerClaim(EPOCH_CLAIM);
+            if (epoch == null) {
+                return Optional.empty();
+            }
+            return Optional.of(new AccessToken(Long.parseLong(claims.getSubject()), epoch));
         } catch (ParseException | JOSEException | NumberFormatException e) {
             return Optional.empty();
         }

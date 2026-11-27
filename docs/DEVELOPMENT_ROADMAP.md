@@ -14,8 +14,8 @@ Update this table at the end of every phase.
 | 5 | Balances and settling up | Done | 2026-11-26 | See "Phase 5 completion notes" below |
 | 6 | Overview, activity and search | Done | 2026-11-26 | See "Phase 6 completion notes" below. The core application milestone is met. Technical verification done the same day: see "Verification before Phase 7" |
 | 7 | Insights, export and recurring expenses | Done | 2026-11-26 | See "Phase 7 completion notes" below. Approved 2026-11-26 |
-| 8 | Account, legal pages and landing | Done, awaiting approval | 2026-11-26 | See "Phase 8 completion notes" below. Docker and Lighthouse verified 2026-11-27 |
-| 9 | Hardening and deployment | Not started | | |
+| 8 | Account, legal pages and landing | Done | 2026-11-26 | See "Phase 8 completion notes" below. Approved 2026-11-27 |
+| 9 | Hardening and deployment | Built and rehearsed, awaiting a server | 2026-11-27 | See "Phase 9 completion notes" below. Everything that can be done without a server, a domain and an email account is done and verified; the public deployment itself (tasks 6 to 8 on the real server) is not |
 
 All product decisions are final (PROJECT_PLAN.md section 7): Barabar, circles, placeholder members enabled, INR only, public deployment as the final target, Google sign-in optional.
 
@@ -581,6 +581,65 @@ Decisions made while building:
 - **Expected output:** Barabar running at a public HTTPS URL, with documentation that lets someone else redeploy it.
 - **Acceptance criteria:** all test suites pass in CI; no serious axe violations; no endpoint returns another user's data in the authorisation matrix; circle pages respond within 500 ms on the seeded data set; the public site is reachable only over HTTPS with a valid certificate; verification and reset emails arrive at a real inbox; MySQL is not reachable from the internet; the development seed data and API documentation pages are absent in production; a backup has been restored successfully; a fresh server can be deployed by following the guide alone.
 - **Testing:** the complete regression run; security header checks; load smoke test; a manual test pass on a phone, a tablet and a desktop browser.
+
+### Phase 9 completion notes (2026-11-27)
+
+Built: security headers; a fix for an account-takeover flaw found in review; purge jobs; production Docker images, Nginx configuration with HTTPS, and the production Compose file; backup and restore scripts; a rehearsal script that proves the production stack on any machine; the end-to-end, accessibility and rehearsal jobs in CI; the Vitest upgrade; the deployment guide, user guide, security review and project report material.
+
+**Not done: the public deployment.** Tasks 6 to 8 need a server, a domain name and an email sending account, which the project does not have yet. Nothing has been put on the public internet. What exists instead is the complete deployment, rehearsed locally and in CI with a self-signed certificate and a local mail catcher in place of Let's Encrypt and a real mail provider. DEPLOYMENT.md is the guide to follow once the three things are available.
+
+Verified:
+
+- **Backend:** 458 tests pass with `mvn -B verify`, against MySQL 8 in Docker (Testcontainers). The new ones cover the purge jobs, the session counter, the security headers, the production profile, the authorisation matrix and performance.
+- **Authorisation matrix** (`AuthorizationMatrixTest`): all 51 routes, checked against the application's own routing table so that none can be missing. Without a sign-in or with a forged token: 401 on everything that is not public. An outsider and a former member: 404 on every circle route, identical to a circle that does not exist, and no response contains anything from the circle. A plain member: 403 on everything reserved to an admin or to the creator. Another circle's ids used under one's own circle: 404, and 400 when named in a request body. After every attempt the circle's rows are compared with before: nothing was written. No response to a member contains anyone's email address.
+- **Performance** (`PerformanceTest`): one circle with 50 members, 5,000 expenses, 39,967 shares, 500 settlements and 5,000 timeline entries. Every circle page answers in 10 to 90 ms (median of 9 requests, after warm-up) against a limit of 500 ms. In the last full run one single request of the 135, to the balances page, took 573 ms; its other eight took under 80 ms. The test judges the median. The slowest request of all is the CSV export of everything, about 340 ms for 4.5 MB. No index needed adding.
+- **Purge jobs** (`PurgeTest`): a deleted circle is kept for 30 days and then erased with every row in every table it owns, while another circle with the same people is untouched; a live circle is never erased; a circle deleted because its only admin closed their account is erased the same way; tokens and invitations go 30 days after expiry and not before; running the job repeatedly, or four times at the same instant, is harmless.
+- **Sessions end at once** (`SessionEndingTest`, `GoogleSignInTest`): after a password reset or change, every access token issued before is refused immediately; the browser that changed the password carries on through its new cookie; an ordinary refresh or second log-in ends nothing.
+- **Production profile** (`ProdProfileTest`): no sample data and no seed bean; API documentation and every actuator endpoint except health are absent, signed in or not; the session cookie is `Secure`, `HttpOnly`, `SameSite=Strict`; only the configured origin may call from a browser; the application refuses to start if any one of the eleven required settings is missing (naming it), with no profile at all, with an origin that is not HTTPS, or if told to print emails to the log.
+- **Frontend:** 352 tests pass on Vitest 4.1.12; lint, type-check and production build are clean; `npm audit` reports 0 advisories (it reported 3, two of them critical, in the test tooling before the upgrade).
+- **The production stack, rehearsed** (`deploy/rehearse.sh`, 51 checks, all passing on this machine): the real images build and all services become healthy. From the outside: plain HTTP redirects to HTTPS and ignores a forged Host header; HSTS, the Content-Security-Policy and the other headers are present on pages and files; hashed files are cached for a year and the page itself is not; the API carries its own headers with none duplicated; the API documentation, the Swagger page, the actuator index and the development sample account are all absent; a cookie request from another origin is refused; an oversized request is refused. The backend and MySQL cannot be reached except through Nginx, and only the web container publishes ports. The backend runs the production profile as a non-root user. A new account registers, the verification email is really sent over SMTP with a link to the HTTPS address, and the link works. Forty sign-in attempts each claiming a different address in `X-Forwarded-For`, `Forwarded` and `X-Real-IP` are still rate-limited as one visitor. A backup is written, readable by its owner only, restores into a scratch database with all 13 tables, and contains the account just created.
+- **In a browser under the production security policy** (`production-stack.spec.ts`, Edge): landing, legal, log-in and registration pages, creating a circle through a dialog, Overview, Activity and Insights, and a reload that keeps the session, with no policy refusal, script error or failed request. Both fonts load. The contact address appears on the Privacy page.
+- **End-to-end and accessibility:** all 17 browser tests pass (the 15 from earlier phases, re-run after this phase's changes, plus the 2 above).
+- **Lighthouse** was not re-measured in this phase; the Phase 8 figures stand (phone 93 and 100, desktop 100 and 100 for performance and accessibility).
+
+Not verified:
+
+- **Anything on a real server.** A real Let's Encrypt certificate and its renewal, real email delivery to a real inbox, MySQL being unreachable from the internet through a provider's firewall, and Lighthouse on the public address. The acceptance criteria "reachable only over HTTPS with a valid certificate", "emails arrive at a real inbox" and "a fresh server can be deployed by following the guide alone" are therefore not met yet. The certificate script was read through but has never run against Let's Encrypt.
+- **A manual pass on a real phone and tablet.** Phone and tablet widths were tested in desktop browsers only.
+- **Real Google sign-in**, as before. The Content-Security-Policy entries for Google follow Google's documentation and have not been tried against the live service.
+- **The legal texts** have not been reviewed by a lawyer.
+- Whether the new CI jobs pass on GitHub is recorded below once they have run.
+
+Problems found and fixed in this phase:
+
+| Problem | Fix |
+|---|---|
+| **Account takeover.** After Google proved who owned an unverified account, the earlier registrant's access token still worked for up to 15 minutes, long enough to set a new password on the account without being asked for a current one | A session counter on each account, copied into every access token; ending sessions raises it and older tokens are refused at once (migration V6). Found by the independent review; SECURITY_REVIEW.md finding 1 |
+| The same 15-minute window existed after a password reset or change | The same fix |
+| Started without a profile, the application ran with development settings: a published signing secret, sample accounts, public API documentation | There is no default profile; `mvn spring-boot:run` selects `dev`, the Docker image sets `prod` |
+| With an email setting missing in production, the application started anyway and verification emails silently failed | A start-up check names what is missing and stops |
+| No Content-Security-Policy or HSTS was being sent, although the architecture document said so | Nginx sets them on pages, the API on its responses |
+| "Forgot password" took longer for an address with an account than for one without | Emails are sent from a separate thread |
+| The verification email repeated a name typed by whoever registered, to an address they need not own | It carries no user-chosen text |
+| npm 10 could not install the patched Vitest at all (a crash in its dependency resolver) | The lockfile was produced with npm 11; installing from it works with both |
+| The production and development Compose files would have shared a project name, and so a database volume, on one machine | The production stack is named `barabar-prod` |
+
+Decisions made while building:
+
+| Topic | Decision |
+|---|---|
+| Where the headers are set | Nginx for the web app's pages and files; the backend for API responses, so the API is covered however it is reached. Nginx adds only HSTS to API responses, so no header is sent twice |
+| `style-src 'unsafe-inline'` | Kept, for the dialog library's injected styles. Scripts stay strict: own files and Google's sign-in script only |
+| HSTS | One year, without `includeSubDomains` or `preload`, since the domain may have other uses |
+| Certificates | Let's Encrypt through a certbot container using the webroot challenge. Nginx starts with a self-signed stand-in so that it can answer the challenge for the real one |
+| Trusted proxy | The Nginx container has a fixed address on the Compose network and `TRUSTED_PROXIES` is exactly that address, not the network's range |
+| Backups | A sidecar container, nightly, 30 days kept, files readable by root only. Copying them off the server is left to the operator and described in the guide |
+| Restore test | `restore.sh check` restores into a scratch database and compares, without touching live data, so it can be run routinely |
+| Password change | Ends the changing browser's own access token as well; the web app renews through the new cookie on its next request |
+| Node version for development | Left at whatever is installed (23 on the development machine works, with an install-time warning). CI uses Node 24. Installing a different Node on a developer's machine is theirs to do |
+| Review findings accepted rather than fixed | Listed with reasons in SECURITY_REVIEW.md section 2 |
+
+To finish Phase 9, once a server, a domain and an email sending account exist: follow DEPLOYMENT.md steps 1 to 7, then record here the results of `deploy/smoke-test.sh` against the public address, the email check, the port checks, the restore check and a Lighthouse run.
 
 ---
 

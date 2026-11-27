@@ -1,0 +1,80 @@
+== What a visitor sees ==
+Transport
+  ok    plain HTTP redirects to HTTPS
+  ok    the redirect ignores a forged Host header
+The web app
+  ok    the home page loads
+  ok    HSTS
+  ok    CSP: scripts only from the site itself and Google sign-in
+  ok    CSP: cannot be framed
+  ok    CSP: default is the site itself
+  ok    CSP: no inline scripts or eval
+  ok    no MIME sniffing
+  ok    no framing
+  ok    no referrer
+  ok    permissions policy
+  ok    the page is not cached stale
+  ok    no server version in headers
+  ok    a deep link is answered by the web app
+  ok    hashed files are cached for a year
+  ok    hashed files carry the security headers too
+  ok    a missing asset is a 404, not the page
+The API
+  ok    health is UP
+  ok    public configuration is served
+  ok    API responses carry HSTS
+  ok    API responses may load nothing
+  ok    API responses are not cached
+  ok    no duplicated headers
+  ok    the API needs a sign-in
+  ok    no other actuator endpoint
+  ok    no actuator index
+  ok    no API documentation
+  ok    no Swagger page
+  ok    the development sample account does not exist
+  ok    a cookie request from another site is refused
+  ok    an oversized request is refused
+All checks passed.
+== What must not be reachable ==
+  ok    the backend is not reachable directly
+  ok    MySQL is not reachable from outside the stack
+  ok    only the web container publishes ports to the network
+  ok    the backend runs the production profile
+  ok    no sample data was seeded
+  ok    the backend does not run as root
+== Real email, end to end ==
+  ok    a new account can register
+  ok    the session cookie is HttpOnly
+  ok    the session cookie is Secure
+  ok    the session cookie is SameSite=Strict
+  ok    the session cookie is Path=/api/v1/auth
+  ok    the verification email was sent over SMTP, with a link to https://localhost
+  ok    the emailed link verifies the address
+  ok    a circle can be created (the database is writable)
+== A visitor cannot choose the address they are counted under ==
+  ok    forged forwarding headers are ignored (11 of 40 tries were rate limited)
+== Backup and restore ==
+backup: wrote /backups/barabar-20261127-171055.sql.gz (4.0K)
+  ok    a backup was written
+  ok    backup files are readable by their owner only
+restore: loading barabar-20261127-171055.sql.gz into the scratch database barabar_restore_check
+restore: the backup restored 13 tables
+table                             in backup     live now
+activity_logs                             1            1
+auth_tokens                               1            1
+circle_members                            1            1
+circles                                   1            1
+expense_splits                            0            0
+expenses                                  0            0
+flyway_schema_history                     6            6
+invitations                               0            0
+recurring_expense_splits                  0            0
+recurring_expenses                        0            0
+refresh_tokens                            1            1
+settlements                               0            0
+users                                     1            1
+restore: CHECK PASSED. The backup restores cleanly: 13 tables, 6 migrations, 1 user rows.
+restore: 'live now' may be ahead of 'in backup' by whatever has happened since the backup was taken.
+  ok    the backup restores into a scratch database and matches
+  ok    the backup holds the data just created
+REHEARSAL PASSED

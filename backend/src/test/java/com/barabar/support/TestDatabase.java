@@ -15,12 +15,12 @@ public final class TestDatabase {
     private TestDatabase() {
     }
 
-    static String externalUrl() {
+    public static String externalUrl() {
         String url = System.getenv("TEST_DB_URL");
         return url == null || url.isBlank() ? null : url;
     }
 
-    static synchronized void register(DynamicPropertyRegistry registry) {
+    public static synchronized void register(DynamicPropertyRegistry registry) {
         String external = externalUrl();
         if (external != null) {
             registry.add("spring.datasource.url", () -> external);
@@ -35,6 +35,21 @@ public final class TestDatabase {
         registry.add("spring.datasource.url", container::getJdbcUrl);
         registry.add("spring.datasource.username", container::getUsername);
         registry.add("spring.datasource.password", container::getPassword);
+    }
+
+    /** The same database as DB_URL, DB_USER and DB_PASSWORD, for tests that start the application themselves. */
+    public static synchronized java.util.Map<String, String> connection() {
+        String external = externalUrl();
+        if (external != null) {
+            return java.util.Map.of(
+                    "DB_URL", external, "DB_USER", env("TEST_DB_USER", "barabar"), "DB_PASSWORD", env("TEST_DB_PASSWORD", "barabar"));
+        }
+        if (container == null) {
+            container = new MySQLContainer("mysql:8.0");
+            container.start();
+        }
+        return java.util.Map.of(
+                "DB_URL", container.getJdbcUrl(), "DB_USER", container.getUsername(), "DB_PASSWORD", container.getPassword());
     }
 
     private static String env(String name, String fallback) {

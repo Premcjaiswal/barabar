@@ -134,7 +134,9 @@ public class AuthService {
             if (!user.isEmailVerified()) {
                 // Someone registered this address without proving they own it. Google has now
                 // proved who does, so the unproven password must not keep working.
+                // Whoever registered it may still hold an access token: that ends here too.
                 user.clearPassword(now);
+                user.endAllSessions(now);
                 refreshTokens.revokeAllForUser(user.getId(), now);
             }
             user.linkGoogle(profile.subject(), now);
@@ -236,7 +238,8 @@ public class AuthService {
         user.setPasswordHash(passwords.encode(newPassword), now);
         // Following the emailed link proves control of the inbox.
         user.markEmailVerified(now);
-        // Sign out everywhere: whoever knew the old password loses access.
+        // Sign out everywhere, at once: whoever knew the old password loses access.
+        user.endAllSessions(now);
         refreshTokens.revokeAllForUser(user.getId(), now);
     }
 
@@ -261,6 +264,7 @@ public class AuthService {
         user.setPasswordHash(passwords.encode(newPassword), now);
         // A reset link requested before the change must not be able to undo it.
         authTokens.invalidateOutstanding(userId, AuthToken.Type.PASSWORD_RESET, now);
+        user.endAllSessions(now);
         refreshTokens.revokeAllForUser(userId, now);
         return startSession(user, now).refreshToken();
     }
@@ -276,7 +280,7 @@ public class AuthService {
         refreshTokens.save(
                 new RefreshToken(user.getId(), SecureTokens.hash(rawRefresh), familyId, now.plus(refreshTtl), now));
         SignInResponse body =
-                new SignInResponse(jwt.issue(user.getId()), jwt.ttl().toSeconds(), UserResponse.from(user));
+                new SignInResponse(jwt.issue(user.getId(), user.getSessionEpoch()), jwt.ttl().toSeconds(), UserResponse.from(user));
         return new Session(body, rawRefresh);
     }
 

@@ -37,20 +37,20 @@ class SecurityUnitTest {
         @Test
         void roundTripsTheUserId() {
             JwtService service = jwt(SECRET, NOW);
-            assertThat(service.verify(service.issue(42L))).contains(42L);
+            assertThat(service.verify(service.issue(42L, 3))).contains(new JwtService.AccessToken(42L, 3));
         }
 
         @Test
         void rejectsATokenSignedWithAnotherSecret() {
-            String foreign = jwt("another-secret-another-secret-another-secret", NOW).issue(42L);
+            String foreign = jwt("another-secret-another-secret-another-secret", NOW).issue(42L, 0);
             assertThat(jwt(SECRET, NOW).verify(foreign)).isEmpty();
         }
 
         @Test
         void rejectsAnExpiredToken() {
-            String token = jwt(SECRET, NOW).issue(42L);
+            String token = jwt(SECRET, NOW).issue(42L, 0);
             assertThat(jwt(SECRET, NOW.plus(Duration.ofMinutes(15))).verify(token)).isEmpty();
-            assertThat(jwt(SECRET, NOW.plus(Duration.ofMinutes(15)).minusSeconds(1)).verify(token)).contains(42L);
+            assertThat(jwt(SECRET, NOW.plus(Duration.ofMinutes(15)).minusSeconds(1)).verify(token)).contains(new JwtService.AccessToken(42L, 0));
         }
 
         @Test

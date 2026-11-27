@@ -217,8 +217,9 @@ class AccountTest extends IntegrationTest {
 
             as(asha, postJson(ME + "/password", json("{'newPassword':'%s'}", NEW))).andExpect(status().isNoContent());
 
-            as(asha, get(ME)).andExpect(jsonPath("$.hasPassword").value(true));
-            login(ASHA_EMAIL, NEW);
+            // The token that made the change has ended with every other one; signing in shows the result.
+            as(asha, get(ME)).andExpect(status().isUnauthorized());
+            as(login(ASHA_EMAIL, NEW), get(ME)).andExpect(jsonPath("$.hasPassword").value(true));
         }
 
         @Test

@@ -272,14 +272,14 @@ after taking the lock on its circle (5.9) and only then reading the template:
 ### 6.1 Authentication
 
 - **Passwords:** BCrypt, strength 12. Minimum 10 characters, maximum 72 bytes, checked against a small list of very common passwords.
-- **Access token:** JWT signed with HS256 using a 256-bit secret from the environment. Lifetime 15 minutes. Claims: `sub` (user id), `iat`, `exp`. Sent as `Authorization: Bearer`. Held in memory in the SPA, never in `localStorage`.
+- **Access token:** JWT signed with HS256 using a 256-bit secret from the environment. Lifetime 15 minutes. Claims: `sub` (user id), `ep` (the account's session counter, below), `iat`, `exp`. Sent as `Authorization: Bearer`. Held in memory in the SPA, never in `localStorage`.
 - **Refresh token:** 256-bit random value, stored only as a SHA-256 hash. Lifetime 30 days. Delivered in a cookie with `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth`.
 - **Rotation:** every refresh issues a new refresh token and revokes the old one. Reuse of a revoked token revokes the whole token family and forces a new login. One exception keeps two browser tabs from logging each other out: a token retired less than 10 seconds ago is refused without revoking the family, and the web app serialises refreshes across tabs with the Web Locks API.
 - **Google sign-in is optional.** It is enabled only when `GOOGLE_CLIENT_ID` is set. When it is not, the application starts and runs normally, `/config` reports no client ID, the frontend hides the Google button, and `/auth/google` returns `404 GOOGLE_SIGN_IN_DISABLED`. Email and password authentication has no dependency on Google in code, configuration or tests.
 - **Google sign-in flow (when enabled):** the browser obtains a Google ID token; the backend verifies its signature against Google's published keys, and its audience, issuer and expiry (using Nimbus JOSE, the same library that signs our own tokens), then issues our own tokens. An existing account is linked only when Google reports the email as verified. If that existing account had never verified its email, its password is cleared during linking so an attacker cannot pre-register someone else's address.
-- **Deleted accounts lose access at once.** A token alone is not enough: on every request the filter also checks that the token's account still exists and is active (one primary-key lookup). So deleting an account ends its access immediately, not when its last access token expires up to 15 minutes later.
-- **Changing the password while signed in** (`POST /me/password`) ends every session, cancels any reset link already sent, and gives the browser that made the change a new refresh cookie, so that device alone stays signed in. An access token already issued to another device keeps working until it expires, at most 15 minutes; it cannot be renewed.
-- **Email verification and password reset:** single-use random tokens, stored hashed, expiring after 24 hours and 30 minutes respectively. A password reset revokes all refresh tokens. The "forgot password" response is identical whether or not the email exists.
+- **Ending sessions is immediate.** A token alone is not enough: on every request the filter also looks the account up (one primary-key lookup). The account must still be active, and its session counter (`users.session_epoch`) must equal the `ep` claim the token was issued with. Deleting an account, resetting or changing a password, and Google proving who owns an unverified account all raise the counter, so every access token issued before that moment is refused on its next request, not up to 15 minutes later. Without this, someone holding a still-valid access token could have used it after the account's owner had shut them out (SECURITY_REVIEW.md, finding 1).
+- **Changing the password while signed in** (`POST /me/password`) ends every session, cancels any reset link already sent, and gives the browser that made the change a new refresh cookie. That browser's own access token ends with the rest; its next request gets a `401`, and the web app renews the session through the new cookie without the person noticing. Every other device is signed out.
+- **Email verification and password reset:** single-use random tokens, stored hashed, expiring after 24 hours and 30 minutes respectively. A password reset ends every session at once. The "forgot password" response is identical whether or not the email exists, and takes the same time: emails are sent from a separate thread after the response. The verification email, which goes to an address nobody has yet proved they own, carries no text chosen by whoever registered.
 
 ### 6.2 Authorisation
 
@@ -299,14 +299,14 @@ after taking the lock on its circle (5.9) and only then reading the template:
 | Threat | Control |
 |---|---|
 | SQL injection | JPA and parameterised queries only; no string-built SQL; sort fields come from a whitelist |
-| XSS | React escapes output; no `dangerouslySetInnerHTML`; a strict Content-Security-Policy header |
+| XSS | React escapes output; no `dangerouslySetInnerHTML`; a Content-Security-Policy that allows scripts only from the site's own files and Google's sign-in script, with no inline script and no `eval` (the full header is in SECURITY_REVIEW.md section 4) |
 | CSV injection | Cells starting with `=`, `+`, `-`, `@` are prefixed with `'` in exports |
 | Brute force | Rate limits, with the client address worked out as in 6.5: log-in 30 per minute per address and 5 per minute per email; sign-up 20 per hour per address; forgot password and resend verification 5 per hour per address; invite preview 30 per minute per address; invite accept 20 per hour per user; confirming the current password while signed in (changing it, deleting the account) 5 per minute per user, so a stolen session cannot be used to guess the password |
 | Invite link guessing or leakage | 256-bit random token, stored hashed, single use, 7-day expiry, revocable; carried in the URL fragment so it is not sent in request paths or server logs |
 | Mass assignment | Request DTOs list exactly the accepted fields |
 | Information leakage | Generic login failure message; `404` for foreign circles; no stack traces in responses |
-| Transport | HTTPS only in production, HSTS, `X-Content-Type-Options`, `Referrer-Policy: no-referrer` |
-| Secrets | Environment variables only; `.env` is git-ignored; an `.env.example` documents the names |
+| Transport | HTTPS only in production: port 80 only redirects, TLS 1.2 and 1.3, HSTS for a year. `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy`. Nginx sets them on the web app's pages; the API sets its own |
+| Secrets | Environment variables only; `.env` is git-ignored; an `.env.example` documents the names. There is no default profile: started without one the application stops, and in production it stops if any required setting is missing, naming it (`ProdSettingsCheck`) |
 | Privacy | Emails of other members are never returned by the API; only display names are shared within a circle |
 
 ### 6.5 Client addresses and trusted proxies
@@ -326,7 +326,7 @@ One class, `security/ClientAddress`, implements this, and every per-address limi
 |---|---|---|
 | Local development | not set | Every request counts against the address it connected from, normally this machine. The Vite dev server's proxy adds no forwarded header and is not trusted |
 | Tests | not set, except the tests of this feature | As above |
-| Production behind Nginx (Phase 9) | required; the Nginx container's address or the Compose network's range, for example `172.18.0.0/16` | Each visitor is counted separately. The production profile refuses to start without the variable. Nginx must be the only way to reach the backend (the backend's port is not published), and must set the header itself rather than pass the client's along: `proxy_set_header X-Forwarded-For $remote_addr;` |
+| Production behind Nginx | required; `docker-compose.prod.yml` sets it to the Nginx container's own fixed address, `172.28.0.10`, and nothing wider | Each visitor is counted separately. The production profile refuses to start without the variable. Nginx must be the only way to reach the backend (the backend's port is not published), and must set the header itself rather than pass the client's along: `proxy_set_header X-Forwarded-For $remote_addr;` |
 | Production with the application exposed directly | set, but empty | The header is ignored; each connection is its own address |
 
 Why the per-address allowances are generous: people on one college network, hostel or mobile carrier commonly share a single public address, so a tight per-address limit would stop honest users first. The limit that protects an individual account from password guessing is the per-email one, which does not depend on the address at all.
@@ -374,11 +374,11 @@ Amount of 1 paisa; amounts that do not divide; percent totals of 99.99 and 100.0
 | Environment | Setup |
 |---|---|
 | Development | `docker compose up` starts MySQL and Mailpit. Backend runs with the `dev` profile, frontend with `vite` and a proxy for `/api`. |
-| Test / CI | GitHub Actions: backend `mvn verify` (Testcontainers), frontend lint, type-check, unit tests and build, then Playwright against the composed stack. |
-| Production | The final target is a public deployment, delivered in Phase 9: one small server with a domain name, running Docker Compose with three containers: MySQL (volume-backed, not exposed to the internet), backend (Spring `prod` profile), Nginx (serves the SPA, proxies `/api` and `/actuator/health`, terminates TLS with a Let's Encrypt certificate). Flyway migrates on startup. A real SMTP account sends email. |
+| Test / CI | GitHub Actions, four jobs: backend `mvn verify` (Testcontainers); frontend audit, lint, type-check, unit tests and build; the Playwright and accessibility suite in Chrome against the backend and MySQL; and a rehearsal that builds the production images, starts `docker-compose.prod.yml` and checks it from the outside (`deploy/rehearse.sh`), followed by a browser using the site under the production Content-Security-Policy. |
+| Production | One small server with a domain name, running `docker-compose.prod.yml`: MySQL (volume-backed, not exposed to the internet), backend (Spring `prod` profile, not exposed), Nginx (the only published ports; serves the SPA, proxies `/api` and `/actuator/health`, terminates TLS with a Let's Encrypt certificate), plus two small helpers, one renewing the certificate and one taking the nightly backup. Flyway migrates on startup. A real SMTP account sends email, and STARTTLS is required. DEPLOYMENT.md is the step-by-step guide. |
 
-Until Phase 9 the application runs locally; nothing in Phases 1 to 8 depends on a server, a domain or an SMTP account.
+Configuration (environment variables read by the backend): `DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `APP_ORIGIN`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`, `TRUSTED_PROXIES`, and the optional `GOOGLE_CLIENT_ID` (Google sign-in stays off when it is unset). On the server, `.env` holds the secrets plus `DOMAIN`; the Compose file derives `DB_URL`, `APP_ORIGIN` and `TRUSTED_PROXIES` from it.
 
-Configuration (environment variables): `DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `APP_ORIGIN`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`, and the optional `GOOGLE_CLIENT_ID` (Google sign-in stays off when it is unset).
+Operations: Spring Actuator health endpoint, request logs with a request id and no personal data, and a nightly `mysqldump` backup kept for 30 days (`deploy/backup.sh`), with a script that restores one into a scratch database to prove it works (`deploy/restore.sh check`).
 
-Operations: Spring Actuator health endpoint, structured request logs with a request id and no personal data, and a nightly `mysqldump` backup for the production volume.
+Scheduled jobs, all safe to run any number of times and all also run once at start-up: repeating expenses at 00:30 Indian time (`RecurringJob`), and the purges at 03:15 (`PurgeJob`): circles deleted more than 30 days ago are erased with everything in them, and refresh tokens, emailed links and invitations are erased 30 days after they expire.

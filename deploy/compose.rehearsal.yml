@@ -1,0 +1,20 @@
+# Added on top of docker-compose.prod.yml by deploy/rehearse.sh, to try the production stack
+# on a development machine or in CI. The only differences from the real thing: emails go to a
+# local mail catcher instead of a mail provider, and the certificate is self-signed.
+# Never used on the server.
+
+services:
+  mailpit:
+    image: axllent/mailpit:latest
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+    ports:
+      - "127.0.0.1:8025:8025"
+    networks:
+      - internal
+
+  backend:
+    depends_on:
+      mailpit:
+        condition: service_started

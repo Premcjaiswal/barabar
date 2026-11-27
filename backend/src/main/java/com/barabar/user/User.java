@@ -49,6 +49,10 @@ public class User {
     @Column(nullable = false, length = 10)
     private Status status;
 
+    /** Copied into every access token. Raising it ends all sessions at once. */
+    @Column(nullable = false)
+    private int sessionEpoch;
+
     @Column(nullable = false)
     private Instant createdAt;
 
@@ -118,6 +122,19 @@ public class User {
 
     public void setPasswordHash(String passwordHash, Instant now) {
         this.passwordHash = passwordHash;
+        this.updatedAt = now;
+    }
+
+    public int getSessionEpoch() {
+        return sessionEpoch;
+    }
+
+    /**
+     * Makes every access token issued so far worthless, whether or not it has expired. Called
+     * together with revoking the refresh tokens whenever everyone else must lose access.
+     */
+    public void endAllSessions(Instant now) {
+        this.sessionEpoch++;
         this.updatedAt = now;
     }
 

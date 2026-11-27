@@ -1,8 +1,10 @@
+# There is deliberately no default profile. Started without one, the application stops at
+# once for lack of a database and a signing secret, instead of quietly running with the
+# development settings (a published signing secret, sample accounts, open API documentation).
+# "mvn spring-boot:run" selects "dev" itself (pom.xml); production sets SPRING_PROFILES_ACTIVE=prod.
 spring:
   application:
     name: barabar
-  profiles:
-    default: dev
   jpa:
     open-in-view: false
     hibernate:
@@ -27,6 +29,9 @@ management:
     web:
       exposure:
         include: health
+      # No index page at /actuator listing what exists.
+      discovery:
+        enabled: false
   endpoint:
     health:
       show-details: never

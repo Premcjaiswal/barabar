@@ -1,0 +1,18 @@
+Seeded: 50 members, 5000 expenses, 39967 shares, 500 settlements, 5001 timeline entries
+Median of 9 requests each, after warming up. Limit: 500 ms.
+
+Circle                            67 ms   (slowest    92 ms,     9,341 bytes)
+Members                           10 ms   (slowest    11 ms,     9,149 bytes)
+Balances and who pays whom        68 ms   (slowest   573 ms,    10,224 bytes)
+Expenses, first page              21 ms   (slowest    24 ms,    22,718 bytes)
+Expenses, page 40                 23 ms   (slowest    29 ms,    21,758 bytes)
+Expenses, search                  27 ms   (slowest    40 ms,    22,638 bytes)
+One expense                       12 ms   (slowest    13 ms,     1,174 bytes)
+Settlements                       13 ms   (slowest    15 ms,     5,436 bytes)
+Circle timeline                   12 ms   (slowest    30 ms,     8,771 bytes)
+Repeating expenses                10 ms   (slowest    13 ms,        12 bytes)
+Overview                          83 ms   (slowest   101 ms,     7,378 bytes)
+All expenses                      20 ms   (slowest    20 ms,    22,718 bytes)
+All activity                      12 ms   (slowest    14 ms,     8,771 bytes)
+Insights                          18 ms   (slowest    21 ms,       795 bytes)
+Export of everything (CSV)       340 ms   (slowest   444 ms, 4,543,421 bytes)

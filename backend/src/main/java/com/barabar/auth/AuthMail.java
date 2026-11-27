@@ -2,8 +2,10 @@ package com.barabar.auth;
 
 import com.barabar.config.AppProperties;
 import com.barabar.mail.Mailer;
+import java.util.concurrent.Executor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -12,6 +14,10 @@ import org.springframework.transaction.event.TransactionalEventListener;
  * Writes and sends the two account emails. Sending happens only after the database
  * transaction has committed, so an email never refers to a token that was rolled back.
  * A delivery failure is logged and does not fail the request: the user can ask again.
+ *
+ * Sending is handed to a separate thread. The request therefore takes the same time whether
+ * or not an email goes out, so "forgot password" cannot be timed to learn which addresses
+ * have accounts.
  *
  * The token is placed in the URL fragment (after #), which browsers do not send to
  * servers, so it stays out of access logs.
@@ -29,12 +35,18 @@ public class AuthMail {
 
     private final Mailer mailer;
     private final String appOrigin;
+    private final Executor executor;
 
-    public AuthMail(Mailer mailer, AppProperties properties) {
+    public AuthMail(Mailer mailer, AppProperties properties, @Qualifier("mailExecutor") Executor executor) {
         this.mailer = mailer;
+        this.executor = executor;
         this.appOrigin = properties.appOrigin();
     }
 
+    /**
+     * This one goes to an address nobody has yet proved they own, so it carries no text chosen
+     * by whoever registered: not even the name they typed.
+     */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void on(VerifyEmail event) {
         String link = appOrigin + "/verify-email#t=" + event.rawToken();
@@ -42,7 +54,7 @@ public class AuthMail {
                 event.to(),
                 "Confirm your email for Barabar",
                 """
-                Hi %s,
+                Hi,
 
                 Please confirm this email address for your Barabar account:
 
@@ -51,7 +63,7 @@ public class AuthMail {
                 The link works for 24 hours. If you didn't create a Barabar account, you can ignore this email.
 
                 Barabar
-                """.formatted(event.name(), link)));
+                """.formatted(link)));
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -75,9 +87,19 @@ public class AuthMail {
 
     private void send(Mailer.Email email) {
         try {
+            executor.execute(() -> deliver(email));
+        } catch (RuntimeException e) {
+            // The queue is full or the executor is shutting down.
+            log.error("Could not queue \"{}\" email ({}).", email.subject(), e.getClass().getSimpleName());
+        }
+    }
+
+    private void deliver(Mailer.Email email) {
+        try {
             mailer.send(email);
         } catch (RuntimeException e) {
-            log.error("Could not send \"{}\" email: {}", email.subject(), e.getMessage());
+            // Only the kind of failure: a mail server's message usually repeats the recipient's address.
+            log.error("Could not send \"{}\" email ({}).", email.subject(), e.getClass().getSimpleName());
         }
     }
 }

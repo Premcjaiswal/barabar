@@ -19,6 +19,9 @@ export default defineConfig({
     baseURL: 'http://localhost:5173',
     channel: process.env.E2E_BROWSER ?? 'msedge',
     viewport: { width: 1440, height: 900 },
+    // The people this is built for are in India, and "today" on the server is the Indian
+    // date. Pinning the browser to it keeps the tests the same on any machine, CI included.
+    timezoneId: 'Asia/Kolkata',
     trace: 'retain-on-failure',
   },
   webServer: {

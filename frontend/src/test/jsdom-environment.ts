@@ -1,5 +1,5 @@
-import type { Environment } from 'vitest/environments'
-import { builtinEnvironments } from 'vitest/environments'
+import type { Environment } from 'vitest/runtime'
+import { builtinEnvironments } from 'vitest/runtime'
 
 /**
  * The usual jsdom test environment, except that AbortController and AbortSignal stay
@@ -12,7 +12,7 @@ import { builtinEnvironments } from 'vitest/environments'
  */
 const environment: Environment = {
   name: 'jsdom-with-native-abort',
-  transformMode: 'web',
+  viteEnvironment: 'client',
   async setup(global, options) {
     const { AbortController, AbortSignal } = global
     const jsdom = await builtinEnvironments.jsdom.setup(global, options)

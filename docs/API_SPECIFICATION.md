@@ -129,7 +129,7 @@ The refresh cookie is named `barabar_refresh`. Emailed links carry their token i
 |---|---|---|---|---|
 | GET | `/me` | | 200 User | |
 | PATCH | `/me` | `{ name?, phone? }` | 200 User. A field left out is unchanged; an empty `phone` removes it | 400 |
-| POST | `/me/password` | `{ currentPassword?, newPassword }` | 204, with a new refresh cookie. Every session is ended and this browser gets a fresh one. `currentPassword` is required when the account has a password | 400, 401 `INVALID_CREDENTIALS`, 429 |
+| POST | `/me/password` | `{ currentPassword?, newPassword }` | 204, with a new refresh cookie. Every session is ended at once, the access token that made this request included: the next request with it gets `401 UNAUTHENTICATED`, and the client renews through the new cookie. `currentPassword` is required when the account has a password | 400, 401 `INVALID_CREDENTIALS`, 429 |
 | GET | `/me/deletion-preview` | | 200 `{ "outstanding": [ { circleId, circleName, yourNetMinor } ], "circlesToBeDeleted": [ { id, name } ], "adminTransfers": [ { circleId, circleName, newAdminName } ] }` | |
 | DELETE | `/me` | `{ password? , confirm: "DELETE" }` | 204; account anonymised, cookie cleared. Password required when the account has one | 400, 401 `INVALID_CREDENTIALS`, 429 |
 | GET | `/me/export.csv` | | 200 `text/csv` attachment (section 11) | |

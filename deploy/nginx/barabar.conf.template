@@ -1,0 +1,136 @@
+# Nginx for Barabar. ${DOMAIN} is filled in when the container starts; every other
+# $variable is Nginx's own.
+#
+# What this file is responsible for (docs/ARCHITECTURE.md sections 6.4, 6.5 and 9):
+#   - HTTPS only: port 80 answers nothing but the certificate challenge and a redirect.
+#   - It is the only way to reach the backend, which publishes no port of its own.
+#   - It tells the backend who the visitor is, by OVERWRITING X-Forwarded-For with the address
+#     that actually connected. Whatever a client typed into that header is thrown away.
+#   - The security headers for the web app's pages.
+
+# Coarse protection against a flood from one address. The application has its own, much
+# finer limits for sign-in and the like; this only stops one client monopolising the server.
+limit_req_zone $binary_remote_addr zone=api:10m rate=20r/s;
+
+server_tokens off;
+
+# Port 80: the Let's Encrypt challenge, and a redirect for everything else.
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+        default_type text/plain;
+        try_files $uri =404;
+    }
+
+    location / {
+        # The configured name, never the Host header the client sent.
+        return 301 https://${DOMAIN}$request_uri;
+    }
+}
+
+# HTTPS requests for any other name: refuse the handshake rather than serve our site under it.
+server {
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+    server_name _;
+    ssl_reject_handshake on;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name ${DOMAIN};
+
+    # Put in place by use-certificate.sh: the Let's Encrypt certificate once there is one,
+    # a self-signed stand-in until then.
+    ssl_certificate /etc/nginx/tls/fullchain.pem;
+    ssl_certificate_key /etc/nginx/tls/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:tls:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    # The largest request the API accepts is a few kilobytes of JSON.
+    client_max_body_size 256k;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    gzip on;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_types text/css application/javascript application/json image/svg+xml text/plain;
+    gzip_vary on;
+
+    # ---- The API ----
+
+    location /api/ {
+        limit_req zone=api burst=60 nodelay;
+        limit_req_status 429;
+
+        proxy_pass http://backend:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header Connection "";
+        # Overwrite, never append: the backend believes the right-hand entry of this header
+        # because it comes from us.
+        proxy_set_header X-Forwarded-For $remote_addr;
+        # Nothing else about the request is taken from the client's word.
+        proxy_set_header X-Real-IP "";
+        proxy_set_header Forwarded "";
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 30s;
+
+        # The backend sets its own content, framing and caching headers on API responses;
+        # only the transport header is added here.
+        include /etc/nginx/snippets/transport-headers.conf;
+    }
+
+    # The health check is the one thing outside /api that reaches the backend.
+    location = /actuator/health {
+        proxy_pass http://backend:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        include /etc/nginx/snippets/transport-headers.conf;
+    }
+
+    # Nothing else of the backend is public, whatever it may expose internally.
+    location /actuator/ { return 404; }
+    location /v3/api-docs { return 404; }
+    location /swagger-ui { return 404; }
+
+    # ---- The web app ----
+
+    # Files with a content hash in their name never change, so browsers may keep them.
+    location /assets/ {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        try_files $uri =404;
+    }
+
+    # The page itself must be fetched fresh, or a browser would keep asking for old asset names.
+    location = /index.html {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "no-cache" always;
+    }
+
+    # Any other path belongs to the web app's own router.
+    location / {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "no-cache" always;
+        try_files $uri /index.html;
+    }
+}
+
+# For the container's own health check only; not published.
+server {
+    listen 127.0.0.1:8081;
+    access_log off;
+    location = /healthz { return 204; }
+}

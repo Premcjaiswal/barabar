@@ -1,0 +1,15 @@
+.git/
+.github/
+.claude/
+backend/
+backups/
+docs/
+scripts/
+**/node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/
+frontend/e2e/
+.env
+**/*.log

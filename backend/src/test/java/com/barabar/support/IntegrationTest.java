@@ -23,6 +23,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -36,8 +37,10 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 @SpringBootTest(properties = {
     "barabar.auth.bcrypt-strength=4",
     "barabar.mail.mode=log",
+    "barabar.mail.async=false",
     "barabar.app-origin=http://localhost:5173",
 })
+@ActiveProfiles("dev")
 @AutoConfigureMockMvc
 @Import(TestSupportConfig.class)
 @RequiresDatabase

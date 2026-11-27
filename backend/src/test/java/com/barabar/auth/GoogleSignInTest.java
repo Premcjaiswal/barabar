@@ -121,4 +121,31 @@ class GoogleSignInTest extends IntegrationTest {
     void aProfileWithoutANameFallsBackToTheEmailName() throws Exception {
         google("nameless-token").andExpect(jsonPath("$.user.name").value("nameless"));
     }
+
+    /**
+     * The attack this closes: register the victim's address, keep the access token alive, wait
+     * for the victim to sign in with Google (which removes the password), then set a new
+     * password with that token, for which no current password would be asked.
+     */
+    @Test
+    void anAccessTokenFromBeforeTheLinkCannotSetAPasswordOnTheAccount() throws Exception {
+        Signed attacker = register("Not Asha", EMAIL);
+        mvc.perform(get("/api/v1/me").header("Authorization", attacker.bearer())).andExpect(status().isOk());
+
+        Signed victim = signed(google("asha-token").andExpect(status().isOk()).andReturn());
+
+        // The attacker's token has not expired, and is refused all the same.
+        mvc.perform(get("/api/v1/me").header("Authorization", attacker.bearer()))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(postJson("/api/v1/me/password", json("{'newPassword':'attacker chosen words'}"))
+                        .header("Authorization", attacker.bearer()))
+                .andExpect(status().isUnauthorized());
+        assertThat(jdbc.queryForObject("SELECT password_hash FROM users WHERE id = ?", String.class, victim.userId()))
+                .isNull();
+
+        // The victim's own session is untouched.
+        mvc.perform(get("/api/v1/me").header("Authorization", victim.bearer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.hasPassword").value(false));
+    }
 }

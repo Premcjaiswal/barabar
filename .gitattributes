@@ -1,0 +1,9 @@
+# Shell scripts and server configuration run on Linux, where a Windows line ending breaks them.
+*.sh text eol=lf
+*.conf text eol=lf
+*.template text eol=lf
+*.sql text eol=lf
+*.yml text eol=lf
+Dockerfile text eol=lf
+*.Dockerfile text eol=lf
+.env.example text eol=lf

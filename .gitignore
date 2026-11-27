@@ -26,3 +26,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Database backups made on a server. They hold everybody's data and never belong in Git.
+backups/

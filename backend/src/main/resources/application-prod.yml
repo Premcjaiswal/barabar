@@ -13,6 +13,12 @@ spring:
     properties:
       mail.smtp.auth: true
       mail.smtp.starttls.enable: true
+      # Refuse to send, password included, over a connection the mail server will not
+      # encrypt. Only a rehearsal against a local mail catcher sets this to false.
+      mail.smtp.starttls.required: ${SMTP_STARTTLS_REQUIRED:true}
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 15000
+      mail.smtp.writetimeout: 15000
 
 barabar:
   app-origin: ${APP_ORIGIN}

@@ -47,6 +47,16 @@ public class SecurityConfig {
 
     private static final String[] API_DOCS = {"/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html"};
 
+    static final String API_CONTENT_SECURITY_POLICY =
+            "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+
+    static final String PERMISSIONS_POLICY =
+            "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()";
+
+    private static boolean isApiDocs(String path) {
+        return path.startsWith("/swagger-ui") || path.startsWith("/v3/api-docs");
+    }
+
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
@@ -80,12 +90,26 @@ public class SecurityConfig {
                                 new ApiException(ErrorCode.UNAUTHENTICATED, "Please sign in to continue.")))
                         .accessDeniedHandler((request, response, ex) ->
                                 errors.resolveException(request, response, null, ApiException.forbidden())))
+                // On top of Spring Security's defaults (no caching, no MIME sniffing, HSTS on
+                // HTTPS requests). In production Nginx sets the same headers on everything it
+                // serves, the web app's pages included; these make sure the API is covered even
+                // if it is ever reached another way.
                 .headers(h -> h
                         .contentTypeOptions(Customizer.withDefaults())
                         .frameOptions(f -> f.deny())
                         .referrerPolicy(r -> r.policy(
                                 org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter
-                                        .ReferrerPolicy.NO_REFERRER)))
+                                        .ReferrerPolicy.NO_REFERRER))
+                        .addHeaderWriter((request, response) -> {
+                            response.setHeader("Permissions-Policy", PERMISSIONS_POLICY);
+                            response.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+                            // The API serves data, never a page, so nothing it returns may load or
+                            // run anything. The development-only documentation pages are the one
+                            // exception: they are a page.
+                            if (!isApiDocs(request.getRequestURI())) {
+                                response.setHeader("Content-Security-Policy", API_CONTENT_SECURITY_POLICY);
+                            }
+                        }))
                 .addFilterBefore(new JwtAuthFilter(jwtService, users), UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
