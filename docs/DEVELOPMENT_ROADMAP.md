@@ -513,7 +513,7 @@ Not verified:
 
 - The Privacy and Terms texts were written by the project team's tooling, not by a lawyer, and have not had a legal review.
 - Real Google sign-in on the Account page (the "Linked" line and setting a first password) was exercised with a simulated Google-only account, not a real one.
-- CI on GitHub, as before. Docker and the Testcontainers path were verified the next day; see below.
+- Docker, the Testcontainers path and CI on GitHub were verified the next day; see below.
 
 Docker verification (2026-11-27), once Docker was installed on the development machine (Docker 29.9.3, Compose 5.7.1):
 
@@ -521,6 +521,12 @@ Docker verification (2026-11-27), once Docker was installed on the development m
 - The backend, started with its default settings, connected to that MySQL, applied all five migrations and loaded the sample data; a sample account logged in.
 - A new registration's verification email was delivered over SMTP and appeared in Mailpit. This is the first time email was sent through the real mail path rather than printed to the log.
 - `mvn -B verify` with no `TEST_DB_URL` and `CI=true` ran all 427 tests against a MySQL container started by Testcontainers, with none skipped. This is the path the CI workflow uses.
+
+CI on GitHub (2026-11-27): the project was pushed to a private repository and the CI workflow ran for the first time.
+
+- **Backend job:** passed on the first run. All tests ran against the MySQL container that Testcontainers starts on the runner.
+- **Frontend job:** failed on the first run and passes now. 31 tests that navigate between pages failed on the runner's Node 24, though all 352 passed on the development machine's Node 23. Cause: jsdom replaces `AbortSignal` with its own, the router hands such a signal to Node's `Request`, and Node 24 refuses a signal that is not its own. The test environment (`frontend/src/test/jsdom-environment.ts`) now keeps Node's own `AbortController` and `AbortSignal`. This was a fault in the test set-up, not in the application: a browser has only one `AbortSignal`.
+- Both jobs are green on the second run. CI still does not run the browser (end-to-end) tests; that remains a Phase 9 task.
 
 Lighthouse (2026-11-27, Lighthouse 12 against the production build served by `vite preview`, with the backend running):
 
