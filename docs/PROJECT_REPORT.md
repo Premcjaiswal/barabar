@@ -109,6 +109,7 @@ Stated plainly, because a report should say what was not done:
 - No native mobile app; the web app is responsive.
 - One server. There is no load balancing; the rate limiter's counts are held in memory.
 - The Privacy and Terms texts have not been reviewed by a lawyer.
+- Emails are sent from a Gmail address and can land in spam; a sending service with the site's own domain is the fix.
 - Google sign-in was tested with a stand-in for Google, not a real Google account.
 - No external security test has been done.
 

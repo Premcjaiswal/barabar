@@ -15,7 +15,7 @@ Update this table at the end of every phase.
 | 6 | Overview, activity and search | Done | 2026-11-26 | See "Phase 6 completion notes" below. The core application milestone is met. Technical verification done the same day: see "Verification before Phase 7" |
 | 7 | Insights, export and recurring expenses | Done | 2026-11-26 | See "Phase 7 completion notes" below. Approved 2026-11-26 |
 | 8 | Account, legal pages and landing | Done | 2026-11-26 | See "Phase 8 completion notes" below. Approved 2026-11-27 |
-| 9 | Hardening and deployment | Built and rehearsed, awaiting a server | 2026-11-27 | See "Phase 9 completion notes" below. Everything that can be done without a server, a domain and an email account is done and verified; the public deployment itself (tasks 6 to 8 on the real server) is not |
+| 9 | Hardening and deployment | Deployed, awaiting approval | 2026-12-01 | See "Phase 9 completion notes" and "Phase 9 public deployment" below. Live at https://barabar.live |
 
 All product decisions are final (PROJECT_PLAN.md section 7): Barabar, circles, placeholder members enabled, INR only, public deployment as the final target, Google sign-in optional.
 
@@ -639,7 +639,42 @@ Decisions made while building:
 | Node version for development | Left at whatever is installed (23 on the development machine works, with an install-time warning). CI uses Node 24. Installing a different Node on a developer's machine is theirs to do |
 | Review findings accepted rather than fixed | Listed with reasons in SECURITY_REVIEW.md section 2 |
 
-To finish Phase 9, once a server, a domain and an email sending account exist: follow DEPLOYMENT.md steps 1 to 7, then record here the results of `deploy/smoke-test.sh` against the public address, the email check, the port checks, the restore check and a Lighthouse run.
+### Phase 9 public deployment (2026-12-01)
+
+Barabar is on the public internet at https://barabar.live.
+
+| What | Where |
+|---|---|
+| Server | Azure for Students, one `Standard_B2als_v2` VM (2 vCPUs, 4 GB), Ubuntu 24.04, region India South Central. The subscription allows only five regions; Central India was refused |
+| Domain | `barabar.live`, registered at Name.com through the GitHub Student Developer Pack, free for the first year. An A record points at the VM's static address |
+| Email | The project's Gmail account over SMTP with an app password |
+| Certificate | Let's Encrypt, issued by `deploy/issue-certificate.sh`, valid to 2027-03-01 |
+
+Verified on the live site:
+
+- **`deploy/smoke-test.sh https://barabar.live`:** all 33 checks pass, including "the certificate is valid and trusted".
+- **Ports:** 3306 and 8080 do not answer from outside; only 22, 80 and 443 are open in Azure's firewall, and SSH accepts a key only.
+- **Services:** MySQL, backend and web report healthy; the backend log has no errors after start-up.
+- **Backup and restore:** a dump taken with `backup.sh once` is readable by root only and passes `restore.sh check` (13 tables, 6 migrations).
+- **Real email:** a new account registered with an outside address received the verification email and its link worked. **It arrived in the spam folder.**
+
+Not verified, or not done:
+
+- **The password-reset email** on the live site was not tried.
+- **Email lands in spam.** The sender is a Gmail address, not one at the site's own domain. The planned fix is a sending service (Brevo) with SPF and DKIM records for `barabar.live`, sending from `no-reply@barabar.live`.
+- **Lighthouse** on the public address has not been run; the Phase 8 local figures stand.
+- **A pass on a real phone and tablet**, real Google sign-in (no client ID is set, so the button is off), and a legal review of the Privacy and Terms texts: unchanged from the notes above.
+- **Certificate renewal** is automatic by design but has not yet happened once.
+- **Backups stay on the server.** Nothing copies them elsewhere yet.
+- The guide was not followed by someone new to it, so "a fresh server can be deployed by following the guide alone" is not proven.
+
+Problem found during the deployment:
+
+| Problem | Fix |
+|---|---|
+| `deploy/issue-certificate.sh` ran `.env` as a shell script, so the sender format the example file itself suggested, `MAIL_FROM=Barabar <...>`, was a syntax error and no certificate was requested | The script now reads the two settings it needs the way Compose does, and the example quotes the value. The rehearsal had not caught this because it uses its own settings file and a self-signed certificate |
+
+Running costs: the VM is about $18 a month from a $100 student credit, so roughly four to five months. The domain renews at full price after the first year unless auto-renew is switched off.
 
 ---
 
