@@ -15,7 +15,7 @@ Update this table at the end of every phase.
 | 6 | Overview, activity and search | Done | 2026-11-26 | See "Phase 6 completion notes" below. The core application milestone is met. Technical verification done the same day: see "Verification before Phase 7" |
 | 7 | Insights, export and recurring expenses | Done | 2026-11-26 | See "Phase 7 completion notes" below. Approved 2026-11-26 |
 | 8 | Account, legal pages and landing | Done | 2026-11-26 | See "Phase 8 completion notes" below. Approved 2026-11-27 |
-| 9 | Hardening and deployment | Deployed, awaiting approval | 2026-12-01 | See "Phase 9 completion notes" and "Phase 9 public deployment" below. Live at https://barabar.live |
+| 9 | Hardening and deployment | Done | 2026-12-01 | See "Phase 9 completion notes" and "Phase 9 public deployment" below. Live at https://barabar.live. Approved 2026-12-01 |
 
 All product decisions are final (PROJECT_PLAN.md section 7): Barabar, circles, placeholder members enabled, INR only, public deployment as the final target, Google sign-in optional.
 
