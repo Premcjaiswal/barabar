@@ -13,10 +13,17 @@ set -euo pipefail
 
 # MSYS_NO_PATHCONV: Git Bash on Windows would otherwise rewrite the Linux paths handed to containers.
 compose() { MSYS_NO_PATHCONV=1 docker compose -f docker-compose.prod.yml "$@"; }
-set -a
-# shellcheck disable=SC1091
-. ./.env
-set +a
+# Reads one setting from .env the way Docker Compose does. The file is not run as a shell
+# script: a value such as MAIL_FROM=Barabar <no-reply@example.com> is valid for Compose and
+# a syntax error for a shell.
+setting() {
+    local value
+    value="$(grep -E "^$1=" .env | tail -n 1 | cut -d= -f2- | tr -d '\r')"
+    value="${value#\"}"
+    printf '%s' "${value%\"}"
+}
+DOMAIN="$(setting DOMAIN)"
+LETSENCRYPT_EMAIL="$(setting LETSENCRYPT_EMAIL)"
 : "${DOMAIN:?Set DOMAIN in .env}"
 : "${LETSENCRYPT_EMAIL:?Set LETSENCRYPT_EMAIL in .env}"
 
