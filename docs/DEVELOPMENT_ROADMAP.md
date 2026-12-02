@@ -661,7 +661,7 @@ Verified on the live site:
 Not verified, or not done:
 
 - **Email through Brevo (2026-12-02):** after the switch, the password-reset email on the live site arrived in the inbox of an outside address, not the spam folder (one message, one mail provider). Brevo first refused the server with "Unauthorized IP address"; the server's address had to be added under Security, Authorized IPs in the Brevo account.
-- **Lighthouse** on the public address has not been run; the Phase 8 local figures stand.
+- **Lighthouse on the public address (2026-12-02,** Lighthouse 13.6.0, headless Chrome, landing page, one run each, from a computer in India): phone, performance 99, accessibility 100, best practices 92, SEO 100 (first paint 0.8 s, largest paint 0.8 s, 140 ms blocked, no layout shift); desktop, performance 100, accessibility 100, best practices 92, SEO 100. The acceptance criterion of at least 90 for performance and accessibility is met. Best practices loses points for two things: the expected 401 from the session check for a signed-out visitor, logged by the browser as a console error, and one Content-Security-Policy issue that Lighthouse reports without detail and that does not appear in a real browser's console on the same page.
 - **A pass on a real phone and tablet**, real Google sign-in (no client ID is set, so the button is off), and a legal review of the Privacy and Terms texts: unchanged from the notes above.
 - **Certificate renewal** is automatic by design but has not yet happened once.
 - **Backups stay on the server.** Nothing copies them elsewhere yet.

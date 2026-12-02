@@ -89,12 +89,12 @@ Counted on 2026-11-27. To recount: `git ls-files | grep -c .` and the commands i
 |---|---|---|
 | Response time of every circle page with 50 members, 5,000 expenses, 40,000 shares | 10 to 90 ms (median, against MySQL) | under 500 ms |
 | Export of all of that as CSV (4.5 MB) | about 340 ms | none set |
-| Lighthouse, landing page, phone | Performance 93, Accessibility 100 | at least 90 each |
-| Lighthouse, landing page, desktop | Performance 100, Accessibility 100 | at least 90 each |
+| Lighthouse, live site, landing page, phone | Performance 99, Accessibility 100 | at least 90 each |
+| Lighthouse, live site, landing page, desktop | Performance 100, Accessibility 100 | at least 90 each |
 | Automated accessibility violations, all pages and dialogs | 0 | 0 serious |
 | Known advisories in dependencies (`npm audit`) | 0 | 0 high |
 
-Response times are in `backend/target/performance.txt` after a test run (`PerformanceTest`). Lighthouse was measured on a local production build; it should be measured again on the public deployment.
+Response times are in `backend/target/performance.txt` after a test run (`PerformanceTest`). Lighthouse was measured against https://barabar.live on 2026-12-02, one run each (best practices 92 and SEO 100 in both; DEVELOPMENT_ROADMAP.md has the detail). On a local production build in Phase 8 the phone figure was 93.
 
 ## 9. Security summary
 
