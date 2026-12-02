@@ -647,7 +647,7 @@ Barabar is on the public internet at https://barabar.live.
 |---|---|
 | Server | Azure for Students, one `Standard_B2als_v2` VM (2 vCPUs, 4 GB), Ubuntu 24.04, region India South Central. The subscription allows only five regions; Central India was refused |
 | Domain | `barabar.live`, registered at Name.com through the GitHub Student Developer Pack, free for the first year. An A record points at the VM's static address |
-| Email | The project's Gmail account over SMTP with an app password |
+| Email | Brevo's SMTP relay, sending as `no-reply@barabar.live`, since 2026-12-02 (the project's Gmail account for the first day). The domain carries Brevo's DKIM and DMARC records; mail to `no-reply@barabar.live` is forwarded to the project's Gmail inbox by Name.com |
 | Certificate | Let's Encrypt, issued by `deploy/issue-certificate.sh`, valid to 2027-03-01 |
 
 Verified on the live site:
@@ -660,8 +660,7 @@ Verified on the live site:
 
 Not verified, or not done:
 
-- **The password-reset email** on the live site was not tried.
-- **Email lands in spam.** The sender is a Gmail address, not one at the site's own domain. The planned fix is a sending service (Brevo) with SPF and DKIM records for `barabar.live`, sending from `no-reply@barabar.live`.
+- **Email through Brevo (2026-12-02):** after the switch, the password-reset email on the live site arrived at an outside address. Whether it reached the inbox or the spam folder was not recorded. Brevo first refused the server with "Unauthorized IP address"; the server's address had to be added under Security, Authorized IPs in the Brevo account.
 - **Lighthouse** on the public address has not been run; the Phase 8 local figures stand.
 - **A pass on a real phone and tablet**, real Google sign-in (no client ID is set, so the button is off), and a legal review of the Privacy and Terms texts: unchanged from the notes above.
 - **Certificate renewal** is automatic by design but has not yet happened once.

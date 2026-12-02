@@ -203,6 +203,7 @@ It needs Docker, and ports 80 and 443 free. CI runs it on every push.
 | `up` stops with "Set X in .env" | That setting is empty in `.env` |
 | The backend restarts in a loop; its log says "these settings are missing" | The same, for a setting Compose could not check |
 | The backend log says "Access denied for user 'barabar'" | `DB_PASSWORD` was changed after the first start. Put the original back, or change the password inside MySQL as well |
+| Emails fail with `MailAuthenticationException` although the SMTP user and password are right | Some providers accept mail only from approved addresses. Brevo answers "Unauthorized IP address" until the server's public IP is added under Security, Authorized IPs in the Brevo account |
 | `issue-certificate.sh` fails with "unauthorized" or "connection refused" | The DNS record does not point here yet, or port 80 is closed in the provider's firewall |
 | The browser still warns about the certificate after step 5 | The staging certificate is still in place: run the `certbot delete` line of step 5, then `issue-certificate.sh` again |
 | Signing in works but you are signed out on every reload | The site is being opened under a name other than `DOMAIN`, or over plain HTTP by some other proxy |
