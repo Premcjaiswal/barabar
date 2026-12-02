@@ -660,7 +660,7 @@ Verified on the live site:
 
 Not verified, or not done:
 
-- **Email through Brevo (2026-12-02):** after the switch, the password-reset email on the live site arrived at an outside address. Whether it reached the inbox or the spam folder was not recorded. Brevo first refused the server with "Unauthorized IP address"; the server's address had to be added under Security, Authorized IPs in the Brevo account.
+- **Email through Brevo (2026-12-02):** after the switch, the password-reset email on the live site arrived in the inbox of an outside address, not the spam folder (one message, one mail provider). Brevo first refused the server with "Unauthorized IP address"; the server's address had to be added under Security, Authorized IPs in the Brevo account.
 - **Lighthouse** on the public address has not been run; the Phase 8 local figures stand.
 - **A pass on a real phone and tablet**, real Google sign-in (no client ID is set, so the button is off), and a legal review of the Privacy and Terms texts: unchanged from the notes above.
 - **Certificate renewal** is automatic by design but has not yet happened once.
