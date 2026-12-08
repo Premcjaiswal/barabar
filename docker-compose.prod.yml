@@ -77,9 +77,13 @@ services:
     volumes:
       - letsencrypt:/etc/letsencrypt:ro
       - certbot-webroot:/var/www/certbot:ro
+      # Other sites hosted on this server, if any: see deploy/extra-sites/README.md. Empty by default.
+      - ./deploy/extra-sites:/etc/nginx/extra-sites:ro
     networks:
       internal:
         ipv4_address: 172.28.0.10
+      # Where another site's own container can be reached. Nothing of Barabar's but Nginx is on it.
+      sites: {}
 
   # Renews the certificate when it is within 30 days of expiring. The first certificate is
   # requested once by hand with deploy/issue-certificate.sh.
@@ -128,3 +132,7 @@ networks:
     ipam:
       config:
         - subnet: 172.28.0.0/24
+  # Shared with other Compose projects on the same server that are served through this Nginx
+  # (deploy/extra-sites/README.md). MySQL and the backend are deliberately not on it.
+  sites:
+    name: barabar-sites
