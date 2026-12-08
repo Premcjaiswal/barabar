@@ -128,10 +128,6 @@ server {
     }
 }
 
-# Other sites hosted on the same server, each under its own name and certificate. The folder
-# is empty unless the operator puts something there (deploy/extra-sites/README.md).
-include /etc/nginx/extra-sites/*.conf;
-
 # For the container's own health check only; not published.
 server {
     listen 127.0.0.1:8081;
